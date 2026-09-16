@@ -1,8 +1,8 @@
-# LLM Completion Report - Task 02
+# Text Truncation & UI Repair Report - Task 02
 
 Generated at: `2026-09-02 04:58:56`  
 Source: `Data/interim/audit.csv`  
-Output: `Data/interim/llm_completed.csv`  
+Output: `Data/interim/text_repaired.csv`  
 
 ---
 

@@ -1,4 +1,4 @@
-﻿# PANDUAN PRAKTIS: MEMINDAHKAN HASIL DARI SCRIPT_THESIS KE MICROSOFT WORD
+# PANDUAN PRAKTIS: MEMINDAHKAN HASIL DARI SCRIPT_THESIS KE MICROSOFT WORD
 
 Dokumen ini memandu langkah demi langkah cara memindahkan seluruh tabel dan gambar hasil eksperimen dari folder `script_thesis/` ke template Microsoft Word naskah Skripsi / Tesis Anda.
 
@@ -39,7 +39,7 @@ Semua gambar visualisasi utama tersimpan di dalam notebook atau folder gambar:
 ## 3. Panduan Jawaban Cepat Saat Sidang / Bimbingan Dosen
 
 1. **Ketika dosen bertanya mengenai proses pembersihan data**:
-   Tunjukkan Notebook `01_data_processing.ipynb`. Jelaskan bahwa rekonstruksi LLM, pembersihan regex, normalisasi slang leksikon 4.334 kata, dan konversi emoticon dilakukan secara non-destruktif dengan kunci `seed=42`.
+   Tunjukkan Notebook `01_data_processing.ipynb`. Jelaskan bahwa pembersihan artefak UI & penanganan teks terpotong, pembersihan regex, normalisasi slang leksikon 4.334 kata, dan konversi emoticon dilakukan secara non-destruktif dengan kunci `seed=42`.
 2. **Ketika dosen bertanya mengapa akurasi Baseline LSTM (70,92%) lebih tinggi dari RUS (53,06%) dan SMOTE (64,39%)**:
    Jelaskan fenomena *The Accuracy Paradox*: Data didominasi kelas mayoritas (82% Positif/Negatif). Model baseline yang bias mayoritas mudah meraih akurasi tinggi tetapi mengalami *Majority Collapse* (Recall Netral hanya 28,81%). RUS membuang >45% data sehingga terjadi *information loss*, sedangkan SMOTE merusak tata bahasa dengan token sintetis semu. Tujuan penyeimbangan adalah menyelamatkan kelas minoritas (Recall Netral naik tajam ke 40,40% pada Class Weight dan 48,68% pada ROS).
 3. **Ketika dosen bertanya model mana yang terbaik**:

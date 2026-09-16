@@ -1,7 +1,7 @@
 # 09 — Rangkuman Master Model & Sintesis Eksperimen Tesis
 
 Dokumen ini memuat kesimpulan komprehensif dan tabel komparasi dari seluruh varian model yang telah dikembangkan dalam Tesis Analisis Sentimen Bencana Banjir:
-1. **Data Processing**: Rekonstruksi teks terpotong via LLM + Regex + Normalisasi Leksikon + WordCloud.
+1. **Data Processing**: Pembersihan artefak teks/UI + Regex + Normalisasi Leksikon + WordCloud.
 2. **LSTM Imbalance Data** (Natural Baseline).
 3. **LSTM Balance Data - Class Weight** (Cost-Sensitive Learning).
 4. **LSTM Balance Data - Oversampling** (Random Over-Sampling / ROS).

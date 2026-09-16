@@ -47,14 +47,14 @@ Unified Results File: [`experiments/results.csv`](../experiments/results.csv)
 2. **Threshold Calibration Efficiency**:
    - Post-hoc probability threshold tuning effectively remedies the minority class imbalance penalty without the negative side effects of loss distortion or synthetic text noise.
 3. **Data-Centric Preprocessing Impact**:
-   - Conditional LLM sentence reconstruction (Task 02), deterministic regex refinement (Task 03), and lexicon slang normalization (Task 04) created a reliable dataset foundation that enabled peak model stability.
+   - Truncation repair (Task 02), deterministic regex refinement (Task 03), and lexicon slang normalization (Task 04) created a reliable dataset foundation that enabled peak model stability.
 
 ---
 
 ## 4. Pipeline Execution Summary (Tasks 01–08 Complete)
 
 * **Task 01**: Data Audit & Candidate Detection — `Data/interim/audit.csv`
-* **Task 02**: Conditional LLM Reconstruction — `Data/interim/llm_completed.csv`
+* **Task 02**: Truncation & UI Artifact Repair — `Data/interim/text_repaired.csv`
 * **Task 03**: Regex Refinement — `Data/interim/regex_clean.csv`
 * **Task 04**: Kamus Alay Normalization — `Data/processed/banjir_processed_v2.csv`
 * **Task 05**: Emoticon Handling & Dual Pipeline — `Data/processed/data_preprocessed_v2.csv`

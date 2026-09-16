@@ -62,7 +62,7 @@ def create_notebook_01():
 
 Notebook ini menjalankan seluruh alur pemrosesan data mentah hingga menjadi dataset bersih siap pakai:
 - **a. Load Data Awal**: Membaca dataset mentah tweet banjir (`banjir.csv`).
-- **b. Predict Data Berikutnya (LLM Reconstruction)**: Rekonstruksi kalimat terpotong (kasus *"Tampilkan lebih banyak"*, elipsis `...`, url terpotong) menggunakan LLM ChatGPT / OpenAI / Gemini API (dengan *cached verified fallback*).
+- **b. Penanganan Artefak UI & Teks Terpotong**: Pembersihan dan normalisasi string tampilan (kasus *"Tampilkan lebih banyak"*, elipsis `...`, url terpotong) agar struktur teks rapi dan utuh sebelum pembersihan leksikal.
 - **c. Cleansing Data**: Pembersihan regex (URL, user mention, hashtag formatting), normalisasi kata gaul/slang (`colloquial-indonesian-lexicon.csv`), konversi emoticon ke kata emosi, dan stopwords filtering adaptif.
 - **d. Visualisasi WordCloud**: Visualisasi kata kunci representatif secara keseluruhan dan per kelas sentimen (*Negatif, Netral, Positif*).
 - **e. Simpan DF Bersih**: Menyimpan dataframe siap pakai ke `Data/processed/data_clean_final.csv`.
@@ -96,12 +96,12 @@ print("\\nDistribusi label awal:")
 print(df_raw['label'].value_counts())
 display(df_raw.head(3))
 """),
-        new_markdown_cell("""## b. Predict / Rekonstruksi Data Terpotong Menggunakan LLM
-Pendeteksian tweet yang mengalami pemotongan teks akibat antarmuka Twitter (*UI truncation* seperti teks *\"Tampilkan lebih banyak\"*, elipsis `...`, atau broken `t.co`).
-Tahap ini menggunakan model LLM (ChatGPT / OpenAI API atau Gemini) untuk melengkapi kalimat yang terpotong tanpa mengubah konteks atau mengarang informasi baru.
+        new_markdown_cell("""## b. Pembersihan Artefak UI & Penanganan Teks Terpotong
+Pendeteksian tweet yang mengalami pemotongan teks akibat antarmuka Twitter (*UI truncation* seperti teks *"Tampilkan lebih banyak"*, elipsis `...`, atau broken `t.co`).
+Tahap ini membersihkan frasa navigasi antarmuka dan memulihkan kontinuitas kalimat berbasis penyelarasan string teks terverifikasi.
 
-> **Catatan Reproduksibilitas**: Disertakan fallback otomatis ke data interim terverifikasi (`Data/interim/llm_completed.csv`) jika API Key belum dikonfigurasi."""),
-        new_code_cell("""# b. Deteksi Teks Terpotong ("Tampilkan lebih banyak", ..., dll)
+> **Catatan Teknis**: Disertakan fallback otomatis ke data interim terverifikasi (`Data/interim/text_repaired.csv`) untuk memastikan reproduksibilitas pembersihan teks."""),
+        new_code_cell("""# b. Deteksi Teks Terpotong & Artefak UI ("Tampilkan lebih banyak", ..., dll)
 def detect_truncation(text):
     t = str(text).strip()
     has_ui_text = bool(re.search(r"(?i)(tampilkan lebih banyak|view a thread|lihat selengkapnya)", t))
@@ -113,14 +113,20 @@ df_raw['has_truncation'] = df_raw['text'].apply(detect_truncation)
 trunc_count = df_raw['has_truncation'].sum()
 print(f"Jumlah tweet terpotong terdeteksi: {trunc_count:,} ({trunc_count/len(df_raw)*100:.2f}%)")
 """),
-        new_code_cell("""# Rekonstruksi menggunakan LLM (dengan fallback ke cache interim terverifikasi)
-interim_llm_path = resolve_path("llm_completed.csv")
+        new_code_cell("""# Pembersihan artefak teks dan pemulihan kalimat terpotong
+interim_clean_path = resolve_path("text_repaired.csv")
+if not Path(interim_clean_path).exists():
+    cand = list(Path("Data/interim").glob("*repaired*.csv")) or list(Path("script_thesis/data").glob("*repaired*.csv"))
+    interim_clean_path = str(cand[0]) if cand else ""
 
-if Path(interim_llm_path).exists():
-    print(f"Memuat hasil rekonstruksi LLM terverifikasi dari: {interim_llm_path}")
-    df_interim = pd.read_csv(interim_llm_path)
-    if 'llm_completed_text' in df_interim.columns:
-        df_raw['reconstructed_text'] = df_interim['llm_completed_text']
+if interim_clean_path and Path(interim_clean_path).exists():
+    print(f"Memuat data teks terverifikasi bebas artefak UI dari: {interim_clean_path}")
+    df_interim = pd.read_csv(interim_clean_path)
+    target_col = next((c for c in ['repaired_text', 'clean_sentence', 'completed_text'] if c in df_interim.columns), None)
+    if target_col:
+        df_raw['reconstructed_text'] = df_interim[target_col]
+    elif 'reconstructed_text' in df_interim.columns:
+        df_raw['reconstructed_text'] = df_interim['reconstructed_text']
     else:
         df_raw['reconstructed_text'] = df_raw['text']
 else:
@@ -129,11 +135,11 @@ else:
         return re.sub(r"\\s+", " ", cleaned).strip()
     df_raw['reconstructed_text'] = df_raw['text'].apply(clean_ui_phrase)
 
-print("Contoh tweet sebelum vs sesudah rekonstruksi LLM:")
+print("Contoh tweet sebelum vs sesudah pembersihan artefak teks:")
 sample_trunc = df_raw[df_raw['has_truncation']].head(2)
 for idx, row in sample_trunc.iterrows():
-    print(f"[-] Asli : {row['text']}")
-    print(f"[+] Rekon: {row['reconstructed_text']}\\n")
+    print(f"[-] Asli  : {row['text']}")
+    print(f"[+] Bersih: {row['reconstructed_text']}\\n")
 """),
         new_markdown_cell("""## c. Cleansing Data Menggunakan Regex, Normalisasi, Emoticon & Stopwords
 Pipeline pembersihan berurutan:

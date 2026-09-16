@@ -1,4 +1,4 @@
-﻿# 📁 Panduan Struktur & Versi Dataset (Data v1 vs Data v2)
+# 📁 Panduan Struktur & Versi Dataset (Data v1 vs Data v2)
 
 Direktori ini memuat seluruh tingkatan data yang digunakan dalam penelitian tesis **Analisis Sentimen Bencana Banjir Sumatra**:
 
@@ -10,11 +10,11 @@ Direktori ini memuat seluruh tingkatan data yang digunakan dalam penelitian tesi
 | :--- | :--- | :--- |
 | **Lokasi File** | [`Data/data_preprocessed_with_emoticon.csv`](data_preprocessed_with_emoticon.csv) | [`Data/processed/data_clean_final.csv`](processed/data_clean_final.csv) |
 | **Jumlah Baris** | 8.650 baris | **8.648 baris** (setelah audit & deduplikasi bersih) |
-| **Penanganan Truncation** | Teks terpotong akibat UI Twitter dibiarkan apa adanya | Direkonstruksi secara kontekstual berbasis LLM (`Data/interim/llm_completed.csv`) |
+| **Penanganan Truncation** | Teks terpotong akibat UI Twitter dibiarkan apa adanya | Pembersihan dan normalisasi artefak UI & kontinuitas teks (`Data/interim/text_repaired.csv`) |
 | **Pembersihan Regex** | Regex dasar | Regex sanitasi bertahap (URL, mention, hashtag, karakter non-ASCII) |
 | **Normalisasi Slang/Alay** | Parsial | Normalisasi penuh dengan kamus resmi 4.334 leksikon (`kamus/colloquial-indonesian-lexicon.csv`) |
 | **Penanganan Emoticon** | Dibiarkan berupa karakter simbol | Diterjemahkan menjadi kata emosi sentimen bahasa Indonesia |
-| **Penggunaan** | Rujukan eksperimen historis (*legacy*) | **Digunakan oleh SELURUH model utama (`02` s.d. `08`)** |
+| **Penggunaan** | Rujukan eksperimen historis (*legacy*) | **Digunakan oleh SELURUH model utama (`02` s.d. `13`)** |
 
 ---
 
@@ -26,9 +26,9 @@ Data/
 │   └── banjir.csv                      # Data mentah scraping Twitter asli (8.650 baris)
 ├── data_banjir.csv                     # Salinan identik data mentah
 ├── data_preprocessed_with_emoticon.csv # [DATA V1] Hasil preprocessing awal
-├── interim/                            # Data transisi pipeline Data-Centric AI
+├── interim/                            # Data transisi pra-pemrosesan bertahap
 │   ├── audit.csv                       # Log audit anomali & deteksi 402 tweet terpotong
-│   ├── llm_completed.csv               # Hasil rekonstruksi teks terpotong via LLM
+│   ├── text_repaired.csv               # Hasil pembersihan artefak UI & penanganan teks terpotong
 │   └── regex_clean.csv                 # Teks setelah pembersihan regex
 ├── processed/                          # [DATA V2] DATASET RESMI UTAMA
 │   ├── data_clean_final.csv            # >>> File utama yang dibaca seluruh notebook (8.648 baris) <<<

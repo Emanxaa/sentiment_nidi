@@ -67,29 +67,33 @@ Seluruh model dievaluasi secara adil pada **Data Uji Terkunci yang Sama Persis (
 | :--- | :--- | :--- |
 | **Lokasi File** | [`Data/data_preprocessed_with_emoticon.csv`](Data/data_preprocessed_with_emoticon.csv) | [`Data/processed/data_clean_final.csv`](Data/processed/data_clean_final.csv) |
 | **Jumlah Baris** | 8.650 baris | **8.648 baris** |
-| **Kualitas Teks** | Teks terpotong akibat UI Twitter | 402 kalimat terpotong telah direkonstruksi via LLM (`Data/interim/llm_completed.csv`) |
+| **Kualitas Teks** | Teks terpotong akibat UI Twitter | 402 kalimat dengan pemotongan telah dibersihkan dan dinormalkan dari artefak UI (`Data/interim/text_repaired.csv`) |
 | **Normalisasi** | Pembersihan dasar | Pembersihan regex lengkap + normalisasi leksikon 4.334 kata slang (`kamus/colloquial-indonesian-lexicon.csv`) |
-| **Status Pemakaian** | Rujukan eksperimen historis | **Digunakan oleh seluruh notebook model (`02` s.d. `08`)** |
+| **Status Pemakaian** | Rujukan eksperimen historis | **Digunakan oleh seluruh notebook model (`02` s.d. `13`)** |
 
 *Dokumentasi detail dataset dapat dibaca pada [`Data/README.md`](Data/README.md).*
 
 ---
 
-## 📓 4. Daftar 9 Notebook Master (`notebooks/`)
+## 📓 4. Daftar 13 Notebook Master (`notebooks/`)
 
 Setiap notebook mandiri, terurut, dan dilengkapi keluaran visual (*pre-rendered*):
 
 | No | File Notebook | Deskripsi & Tujuan | Device Rekomendasi |
 | :---: | :--- | :--- | :---: |
-| **01** | [`01_data_processing.ipynb`](notebooks/01_data_processing.ipynb) | Pipeline Data-Centric AI (LLM Completion, Regex, Slang Norm) $\rightarrow$ `data_clean_final.csv` | Lokal (CPU) |
+| **01** | [`01_data_processing.ipynb`](notebooks/01_data_processing.ipynb) | Pipeline Preprocessing Teks (Pembersihan Artefak UI, Regex, Slang Norm) $\rightarrow$ `data_clean_final.csv` | Lokal (CPU) |
 | **02** | [`02_lstm_imbalance.ipynb`](notebooks/02_lstm_imbalance.ipynb) | Model LSTM Baseline Alami [Empiris + Simulasi 1:1:1, 6:3:1, 8:1:1] | Lokal (CPU) |
 | **03** | [`03_lstm_class_weight.ipynb`](notebooks/03_lstm_class_weight.ipynb) | Model LSTM + Cost-Sensitive Learning [Empiris + Simulasi] | Lokal (CPU) |
 | **04** | [`04_lstm_oversampling.ipynb`](notebooks/04_lstm_oversampling.ipynb) | Model LSTM + Random Over-Sampling [Empiris + Simulasi] | Lokal (CPU) |
 | **05** | [`05_lstm_undersampling.ipynb`](notebooks/05_lstm_undersampling.ipynb) | Model LSTM + Random Under-Sampling [Empiris + Simulasi] | Lokal (CPU) |
 | **06** | [`06_lstm_smote.ipynb`](notebooks/06_lstm_smote.ipynb) | Model LSTM + SMOTE Synthetic Resampling [Empiris + Simulasi] | Lokal (CPU) |
 | **07** | [`07_indobert_lora.ipynb`](notebooks/07_indobert_lora.ipynb) | Model IndoBERTweet-LoRA Vanilla Adapter [Empiris + Simulasi] | Kaggle (Cloud GPU) |
-| **08** | [`12_tapt_indobert_lora.ipynb`](notebooks/12_tapt_indobert_lora.ipynb) | Model TAPT IndoBERTweet-LoRA 2-Tahap [Empiris + Simulasi] | Kaggle (Cloud GPU) |
-| **09** | [`13_summary_model.ipynb`](notebooks/13_summary_model.ipynb) | **Master Synthesis**: Komparasi Empiris & 3 Skenario Simulasi | Lokal (CPU) |
+| **08** | [`08_indobert_class_weight.ipynb`](notebooks/08_indobert_class_weight.ipynb) | Model IndoBERTweet-LoRA + Class Weight [Empiris + Simulasi] | Kaggle (Cloud GPU) |
+| **09** | [`09_indobert_oversampling.ipynb`](notebooks/09_indobert_oversampling.ipynb) | Model IndoBERTweet-LoRA + Random Over-Sampling [Empiris + Simulasi] | Kaggle (Cloud GPU) |
+| **10** | [`10_indobert_undersampling.ipynb`](notebooks/10_indobert_undersampling.ipynb) | Model IndoBERTweet-LoRA + Random Under-Sampling [Empiris + Simulasi] | Kaggle (Cloud GPU) |
+| **11** | [`11_indobert_smote.ipynb`](notebooks/11_indobert_smote.ipynb) | Model IndoBERTweet-LoRA + SMOTE Resampling [Empiris + Simulasi] | Kaggle (Cloud GPU) |
+| **12** | [`12_tapt_indobert_lora.ipynb`](notebooks/12_tapt_indobert_lora.ipynb) | Model TAPT IndoBERTweet-LoRA 2-Tahap [Empiris + Simulasi] | Kaggle (Cloud GPU) |
+| **13** | [`13_summary_model.ipynb`](notebooks/13_summary_model.ipynb) | **Master Synthesis**: Komparasi Empiris & 3 Skenario Simulasi | Lokal (CPU) |
 
 ---
 

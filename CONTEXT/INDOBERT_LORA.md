@@ -18,7 +18,7 @@ The primary research objective is to conduct a fair, rigorous, and empirical ben
 
 * **Canonical Dataset:** `Data/processed/banjir_processed_v2.csv`
 * **Row Count:** Exactly 8,648 rows.
-* **Primary Text Column:** `processed_text_v2` (LLM-completed, regex-refined, colloquial slang normalized).
+* **Primary Text Column:** `processed_text_v2` (repaired truncation, regex-refined, colloquial slang normalized).
 * **Target Label Column:** `label`
   * `0`: Negative (4,686 samples / 54.19%)
   * `1`: Neutral (1,510 samples / 17.46%)

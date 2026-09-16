@@ -202,7 +202,7 @@ Lexicon Dictionary: `{lexicon_csv}` ({len(norm_dict):,} entries)
 * **Total Rows:** {total_rows:,}
 * **Rows Normalized:** {changed_count:,} ({changed_count/total_rows*100:.2f}%)
 * **Unmodified Rows:** {total_rows - changed_count:,} ({(total_rows - changed_count)/total_rows*100:.2f}%)
-* **Lookup Method:** Pure deterministic dictionary replacement (no LLM hallucination).
+* **Lookup Method:** Pure deterministic dictionary replacement (no generative hallucination).
 
 ---
 

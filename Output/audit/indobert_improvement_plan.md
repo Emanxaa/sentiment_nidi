@@ -40,7 +40,7 @@ flowchart TD
 * **Objective:** Quantify the exact impact of text cleaning choices on Transformer attention heads by comparing three parallel representations under identical model capacity.
 * **Input:**
   1. `clean_text` (lowercased, punctuation-free, stopword-filtered).
-  2. `processed_text_v2` (LLM-completed, colloquial normalized, casing/punctuation preserved).
+  2. `processed_text_v2` (repaired truncation, colloquial normalized, casing/punctuation preserved).
   3. `text_with_emoticon` (emoticon translated to explicit sentiment lexicon).
 * **Expected Output:** Comparative evaluation table `reports/representation_ablation.csv`.
 * **Success Criterion:** Identify the optimal text stream for downstream LoRA tuning; verify whether emoticon tokens add statistically significant gain ($p < 0.05$).

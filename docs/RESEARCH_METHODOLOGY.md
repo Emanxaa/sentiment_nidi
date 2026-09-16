@@ -23,12 +23,10 @@ Thesis-LSTM-IndoBERT/
 │   ├── data_banjir.csv                         # Salinan data mentah dasar (SHA256 identik dengan banjir.csv)
 │   ├── data_preprocessed_with_emoticon.csv     # DATA LAMA: Teks hasil preprocessing lama + emoticon
 │   ├── split_data.pkl                          # DATA LAMA: Objek pickle partisi Train (80%) dan Test (20%)
-│   ├── interim/                                # Data transisi pipeline Data-Centric AI (v2)
+│   ├── interim/                                # Data transisi pra-pemrosesan bertahap
 │   │   ├── audit.csv                           # Hasil audit kualitas, pendeteksian pola terpotong (truncation)
 │   │   ├── audit_report.md                     # Laporan metrik audit kebersihan data
-│   │   ├── llm_completed.csv                   # Hasil rekonstruksi kalimat terpotong via LLM
-│   │   ├── .llm_cache.json                     # Cache respons rekonstruksi LLM (mencegah pemanggilan ulang)
-│   │   ├── llm_completion_report.md            # Laporan verifikasi kelogisan rekonstruksi LLM
+│   │   ├── text_repaired.csv                   # Hasil penanganan artefak UI & teks terpotong
 │   │   ├── regex_clean.csv                     # Hasil pembersihan regex modular (URL, username, spasi ganda)
 │   │   └── regex_refinement_report.md          # Laporan sanitasi teks regex
 │   ├── processed/                              # DATA BARU (V2) RESMI
@@ -49,7 +47,7 @@ Thesis-LSTM-IndoBERT/
 │
 ├── notebooks/                                  # SUITE JUPYTER NOTEBOOK INTERAKTIF (LENGKAP BARU & LAMA)
 │   ├── 01_legacy_preprocessing.ipynb           # Pra-pemrosesan Data Lama & pembentukan split_data.pkl
-│   ├── 01_preprocessing_data_baru_v2.ipynb     # Pra-pemrosesan Data Baru v2 (Audit, LLM, Regex, Slang Norm)
+│   ├── 01_preprocessing_data_baru_v2.ipynb     # Pra-pemrosesan Data Baru v2 (Audit, Truncation Repair, Regex, Slang Norm)
 │   ├── 02_legacy_model_lstm.ipynb              # Pemodelan LSTM Unidirectional Data Lama
 │   ├── 02_model_lstm_data_baru_v2_empiris.ipynb  # Pemodelan LSTM Data Baru v2 (Empiris Baseline & CW)
 │   ├── 02_model_lstm_data_baru_v2_simulasi.ipynb # Pemodelan LSTM Data Baru v2 (Simulasi 111, 631, 811)
@@ -81,7 +79,7 @@ Thesis-LSTM-IndoBERT/
 │
 ├── utils/                                      # Utilitas khusus pra-pemrosesan data, Transformer, dan audit
 │   ├── data_audit.py                           # Skrip audit anomalitas, noise karakter, dan teks terpotong
-│   ├── llm_completion.py                       # Skrip rekonstruksi deterministik kalimat terpotong via LLM
+│   ├── llm_completion.py                       # Skrip penanganan kalimat terpotong & pembersihan artefak UI
 │   ├── regex_refinement.py                     # Pembersihan ekspresi reguler (URL, mention, hashtag, simbol)
 │   ├── alay_normalization.py                   # Normalisasi partikel kata informal menggunakan kamus leksikon
 │   ├── preprocess_pipeline.py                  # Orkestrator end-to-end pra-pemrosesan Data Baru v2
@@ -172,11 +170,11 @@ Setiap file di dalam repositori memiliki tanggung jawab spesifik dalam siklus ek
 | Kategori Fungsional | File Utama | Deskripsi Tanggung Jawab Teknis |
 | :--- | :--- | :--- |
 | **Ingesti & Sanitasi Mentah** | `utils/data_audit.py`<br>`utils/regex_refinement.py` | Mengaudit rasio teks terpotong (`has_truncation`), menghapus noise URL, @user mention, spasi berlebih, dan tanda baca ilegal. |
-| **Rekonstruksi Semantik LLM** | `utils/llm_completion.py`<br>`Data/interim/.llm_cache.json` | Memulihkan kelengkapan kalimat yang terpotong pada batas karakter Twitter menggunakan prompt deterministik ter-cache. |
+| **Penanganan Truncation Teks** | `utils/llm_completion.py`<br>`Data/interim/text_repaired.csv` | Memulihkan kontinuitas kalimat yang terpotong pada batas karakter Twitter dan membersihkan artefak antarmuka. |
 | **Normalisasi Leksikon** | `utils/alay_normalization.py`<br>`kamus/colloquial-...csv` | Mengonversi kata slang/alay bahasa Indonesia menjadi bentuk leksikal formal tanpa menghilangkan struktur sintaksis. |
-| **Orkestrator Pipeline Data** | `utils/preprocess_pipeline.py`<br>`utils/split_dataset.py` | Menggabungkan audit $ightarrow$ LLM $ightarrow$ regex $ightarrow$ alay norm $ightarrow$ menghasilkan `banjir_processed_v2.csv` dan partisi `split_data_v2.pkl`. |
+| **Orkestrator Pipeline Data** | `utils/preprocess_pipeline.py`<br>`utils/split_dataset.py` | Menggabungkan audit $\rightarrow$ truncation repair $\rightarrow$ regex $\rightarrow$ alay norm $\rightarrow$ menghasilkan `banjir_processed_v2.csv` dan partisi `split_data_v2.pkl`. |
 | **Pembangkit Data Simulasi** | `experiments/generate_simulated_data.py` | Membentuk dataset skenario ketimpangan terkontrol (1:1:1, 6:3:1, 8:1:1) murni dari data latih (*zero-leakage*). |
-| **Arsitektur Jaringan Keras** | `src/keras_model.py`<br>`utils/model_lstm.py` | Membangun layer Sequential: Keras Embedding (10.000, 128) $ightarrow$ LSTM/BiLSTM (64 units) $ightarrow$ Dropout $ightarrow$ Softmax (3 kelas). |
+| **Arsitektur Jaringan Keras** | `src/keras_model.py`<br>`utils/model_lstm.py` | Membangun layer Sequential: Keras Embedding (10.000, 128) $\rightarrow$ LSTM/BiLSTM (64 units) $\rightarrow$ Dropout $\rightarrow$ Softmax (3 kelas). |
 | **Engine Pelatihan Keras** | `src/trainer_factory.py`<br>`utils/trainer.py` | Mengatur siklus multi-seed (42, 123, 456), EarlyStopping (patience=3), class weighting loss, dan checkpointing. |
 | **Arsitektur Transformer PEFT** | `utils/bert_trainer.py`<br>`utils/bert_data.py` | Menginisialisasi `indolem/indobertweet-base-uncased`, menyuntikkan adaptor LoRA pada modul `query` dan `value`, serta freeze 99,74% bobot dasar. |
 | **Evaluasi & Metrik Statistik** | `src/metrics.py`<br>`utils/bert_metrics.py` | Menghitung Macro F1, Macro Recall, Macro Precision, per-class metrics, Cohen's Kappa, dan McNemar Significance Test. |
@@ -193,8 +191,8 @@ Diagram berikut menunjukkan bagaimana aliran data dan dependensi antar file terh
 flowchart TD
     subgraph S1["1. Tahap Pembentukan Dataset"]
         RAW["Data/raw/banjir.csv"] --> AUDIT["utils/data_audit.py"]
-        AUDIT --> LLM["utils/llm_completion.py"]
-        LLM --> REGEX["utils/regex_refinement.py"]
+        AUDIT --> REPAIR["utils/llm_completion.py"]
+        REPAIR --> REGEX["utils/regex_refinement.py"]
         KAMUS["kamus/colloquial-lexicon.csv"] --> ALAY["utils/alay_normalization.py"]
         REGEX --> ALAY
         ALAY --> PIPE["utils/preprocess_pipeline.py"]
@@ -248,7 +246,7 @@ Penelitian ini menggunakan dua jalur representasi data dengan karakteristik yang
 
 ### B. Jalur Data Baru v2 (Data-Centric AI Pipeline)
 1. **Audit Kualitas**: Mendeteksi tweet yang terpotong oleh limit karakter Twitter API (`has_truncation`).
-2. **Rekonstruksi Teks LLM**: Memulihkan potongan kalimat akhir secara deterministik tanpa mengubah sentimen asli (`utils/llm_completion.py`).
+2. **Penanganan Teks Terpotong & Artefak UI**: Memulihkan potongan kalimat akhir secara deterministik dan membersihkan artefak antarmuka tanpa mengubah sentimen asli.
 3. **Refinement Regex Non-Destruktif**: Menghapus tautan URL (`http\S+`), user mention (`@\w+`), dan tanda pagar, namun **mempertahankan tanda baca, tanda seru, dan tanda tanya** (`utils/regex_refinement.py`).
 4. **Normalisasi Slang Formal**: Mengoreksi singkatan kata informal menggunakan leksikon resmi `kamus/colloquial-indonesian-lexicon.csv` (`utils/alay_normalization.py`).
 5. **Preservasi Sintaksis untuk Transformer**: Menghasilkan kolom **`processed_text_v2`** yang mempertahankan susunan tata bahasa alami (median panjang: ~18 kata), sangat ideal untuk *contextual self-attention* Transformer.
@@ -306,7 +304,7 @@ pip install torch transformers peft tensorflow keras scikit-learn pandas numpy m
 
 ### Langkah 2: Membentuk Pipeline Data Baru v2 (Opsional jika ingin regenerasi data)
 ```powershell
-# Menjalankan end-to-end audit, LLM completion, regex, slang norm, dan dataset split
+# Menjalankan end-to-end audit, penanganan teks terpotong, regex, slang norm, dan dataset split
 py -3.11 utils/preprocess_pipeline.py
 py -3.11 utils/split_dataset.py
 py -3.11 experiments/generate_simulated_data.py

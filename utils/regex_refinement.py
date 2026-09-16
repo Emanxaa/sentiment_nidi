@@ -187,15 +187,16 @@ Output: `{output_path}`
 def main() -> None:
     project_root = Path(__file__).resolve().parent.parent
 
-    default_input = project_root / "Data" / "interim" / "llm_completed.csv"
+    repaired_path = project_root / "Data" / "interim" / "text_repaired.csv"
+    default_input = repaired_path if repaired_path.exists() else (project_root / "Data" / "interim" / "llm_completed.csv")
     default_output = project_root / "Data" / "interim" / "regex_clean.csv"
     default_report = project_root / "Data" / "interim" / "regex_refinement_report.md"
 
     parser = argparse.ArgumentParser(description="Regex Refinement Pipeline (Task 03)")
-    parser.add_argument("--input", type=str, default=str(default_input), help="Path to input llm_completed.csv")
+    parser.add_argument("--input", type=str, default=str(default_input), help="Path to input text_repaired.csv")
     parser.add_argument("--output", type=str, default=str(default_output), help="Path to output regex_clean.csv")
     parser.add_argument("--report", type=str, default=str(default_report), help="Path to output markdown report")
-    parser.add_argument("--input-col", type=str, default="llm_completed_text", help="Column name to clean")
+    parser.add_argument("--input-col", type=str, default="repaired_text" if repaired_path.exists() else "llm_completed_text", help="Column name to clean")
     parser.add_argument("--output-col", type=str, default="regex_text", help="New column name for cleaned text")
 
     args = parser.parse_args()

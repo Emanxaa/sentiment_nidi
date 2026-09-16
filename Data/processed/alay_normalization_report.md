@@ -12,7 +12,7 @@ Lexicon Dictionary: `D:\DATA SCIENCE\jokiidin\Thesis-LSTM-IndoBERT\kamus\colloqu
 * **Total Rows:** 8,648
 * **Rows Normalized:** 3,308 (38.25%)
 * **Unmodified Rows:** 5,340 (61.75%)
-* **Lookup Method:** Pure deterministic dictionary replacement (no LLM hallucination).
+* **Lookup Method:** Pure deterministic dictionary replacement (no generative hallucination).
 
 ---
 

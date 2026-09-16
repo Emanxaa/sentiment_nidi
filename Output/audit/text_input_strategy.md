@@ -30,7 +30,7 @@ The canonical dataset `Data/processed/banjir_processed_v2.csv` contains multiple
 |         |                                                                                          |
 |         +---> [3. Sastrawi Stemming: processed_text]                                               |
 |         |                                                                                          |
-|         +---> [4. LLM Completion + Slang Lexicon Normalization: processed_text_v2]                 |
+|         +---> [4. Truncation Repair + Slang Lexicon Normalization: processed_text_v2]              |
 +----------------------------------------------------------------------------------------------------+
 ```
 
@@ -64,12 +64,12 @@ The canonical dataset `Data/processed/banjir_processed_v2.csv` contains multiple
 
 ---
 
-### 4. `processed_text_v2` (LLM-Completed & Slang-Normalized)
+### 4. `processed_text_v2` (Repaired Truncation & Slang-Normalized)
 * **Sample (Row 0):** `"Polisi : Sulit menemukan siapa pemilik kayu yang menyebabkan banjir Sumatra akhir 2025. Rakyat : Polisi Goblok, Percuma sekolah, Itu di BPN kan ada siapa pemilik lahan HPH. Presiden, Mentri, Taipan Pemegang HPH, Pengusaha Sawit. Memang enggak niat ungkap, karena kelas Paus semua."`
 * **Information Preserved:** 
   * Full syntactic casing (distinguishes proper nouns, acronyms like `BPN`/`HPH`, and emphatic expressions).
   * Structural punctuation (dialog colons, commas, periods, sentence boundaries).
-  * Complete semantic clauses restored via contextual LLM inference where tweets were cut off.
+  * Complete semantic clauses restored where UI truncation occurred.
   * Numbers and temporal anchors (`2025`).
 * **Information Normalized / Removed:** 
   * Colloquial and alay slang converted to standard formal Indonesian equivalents (`yg` $\rightarrow$ `yang`, `gak` $\rightarrow$ `enggak`, `krn` $\rightarrow$ `karena`).
@@ -90,7 +90,7 @@ The canonical dataset `Data/processed/banjir_processed_v2.csv` contains multiple
 | **Punctuation Preserved** | Yes | No | No | **Yes** |
 | **Slang Normalized** | No | No | No | **Yes (Formal)** |
 | **Stemming Applied** | No | No | Yes (Sastrawi) | **No** |
-| **LLM Context Restored**| No | No | No | **Yes** |
+| **Truncation Repaired**| No | No | No | **Yes** |
 | **Subword Token Fragmentation** | Moderate | High (informal) | Very High (distorted) | **Lowest (Optimal)** |
 | **Suitability for BERT** | 6 / 10 | 5 / 10 | 2 / 10 | **9.5 / 10** |
 | **Suitability for LSTM** | 4 / 10 | **9 / 10** | 7.5 / 10 | 8 / 10 |

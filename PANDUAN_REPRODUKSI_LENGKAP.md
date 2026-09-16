@@ -1,4 +1,4 @@
-﻿# 📘 Panduan Reproduksi Eksperimen Tesis (End-to-End Reproduction Guide)
+# 📘 Panduan Reproduksi Eksperimen Tesis (End-to-End Reproduction Guide)
 **Judul Riset**: Analisis Sentimen Tweet Bencana Banjir Menggunakan Pendekatan LSTM dan IndoBERTweet-LoRA  
 **Penulis**: Emanuel M.  
 **Repository GitHub**: [https://github.com/Emanxaa/sentiment_nidi](https://github.com/Emanxaa/sentiment_nidi) (Branch: `main`)  
@@ -19,21 +19,25 @@ Repositori ini ditata agar **siap dikloning dan langsung digunakan oleh siapa pu
 
 ```text
 sentiment_nidi/
-├── notebooks/                   # 9 Notebook Master (Single Source of Truth)
-│   ├── 01_data_processing.ipynb # Pipeline Data-Centric AI (LLM, Regex, Slang Norm) -> Data v2
+├── notebooks/                   # 13 Notebook Master (Single Source of Truth)
+│   ├── 01_data_processing.ipynb # Pipeline Preprocessing Teks (Pembersihan Artefak UI, Regex, Slang Norm) -> Data v2
 │   ├── 02_lstm_imbalance.ipynb  # LSTM Natural Baseline (Imbalance Data)
 │   ├── 03_lstm_class_weight.ipynb # LSTM + Cost-Sensitive Class Weight
 │   ├── 04_lstm_oversampling.ipynb# LSTM + Random Over-Sampling (ROS)
 │   ├── 05_lstm_undersampling.ipynb# LSTM + Random Under-Sampling (RUS)
 │   ├── 06_lstm_smote.ipynb      # LSTM + SMOTE (Synthetic Minority Over-sampling)
 │   ├── 07_indobert_lora.ipynb   # IndoBERTweet-LoRA Vanilla Adapter
-│   ├── 08_tapt_indobert_lora.ipynb # TAPT IndoBERTweet-LoRA (MLM 3 Epoch + Downstream)
-│   └── 09_summary_model.ipynb   # Master Summary Table Dinamis & Grafik 4-Panel
+│   ├── 08_indobert_class_weight.ipynb # IndoBERTweet-LoRA + Class Weight
+│   ├── 09_indobert_oversampling.ipynb # IndoBERTweet-LoRA + Random Over-Sampling
+│   ├── 10_indobert_undersampling.ipynb# IndoBERTweet-LoRA + Random Under-Sampling
+│   ├── 11_indobert_smote.ipynb  # IndoBERTweet-LoRA + SMOTE Resampling
+│   ├── 12_tapt_indobert_lora.ipynb # TAPT IndoBERTweet-LoRA (MLM 3 Epoch + Downstream)
+│   └── 13_summary_model.ipynb   # Master Summary Table Dinamis & Evaluasi Statistik
 ├── Data/
 │   ├── README.md                # Dokumentasi detail Data v1 vs Data v2
 │   ├── data_preprocessed_with_emoticon.csv # [DATA V1] Data hasil pra-pemrosesan awal
 │   ├── raw/banjir.csv           # Data mentah scraping Twitter (8.650 baris)
-│   ├── interim/                 # Data transisi audit & rekonstruksi LLM
+│   ├── interim/                 # Data transisi audit & pembersihan artefak teks
 │   ├── processed/
 │   │   └── data_clean_final.csv # [DATA V2] DATA UTAMA BERSIH (8.648 baris)
 │   └── simulated/               # Dataset skenario simulasi (111, 631, 811)

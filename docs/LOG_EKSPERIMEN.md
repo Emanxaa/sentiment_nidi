@@ -358,7 +358,7 @@ Dari probs baseline label corrected (`hasil_e1_test_baseline.csv` v9):
 - **Tujuan**: Membangun pipeline pembersihan end-to-end yang deterministik dan non-destruktif terhadap label.
 - **Tahapan Modul**:
   1. `Task 01` (Audit): Deteksi 7 flag cacat (`Data/interim/audit.csv`).
-  2. `Task 02` (Conditional LLM Completion): Rekonstruksi 402 tweet terpotong via Gemini JSON decoding (`Data/interim/llm_completed.csv`).
+  2. `Task 02` (Truncation & UI Repair): Pemulihan 402 tweet terpotong dan pembersihan artefak UI (`Data/interim/text_repaired.csv`).
   3. `Task 03` (Regex Refinement): Pembersihan deterministik URL, mention, trailing engagement (`Data/interim/regex_clean.csv`).
   4. `Task 04` (Kamus Alay Normalization): Normalisasi 4.334 leksikon + *English Context Guard* (`Data/processed/banjir_processed_v2.csv`).
   5. `Task 05` (Dual Stream Preprocessing): Konversi emoji ke kata sentimen & pemisahan `text_bert` vs `clean_text_lstm` (`Data/processed/data_preprocessed_v2.csv`).

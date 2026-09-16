@@ -24,7 +24,7 @@ The following modules from the LSTM pipeline are model-agnostic, thoroughly veri
 | **Data Ingestion & Splitting** | `utils/data_loader.py` | **100% Reusable** | Provides deterministic `load_dataset()`, `split_dataset()`, and `create_validation_split()` with identical stratified splits (Train 72%, Val 8%, Test 20%). |
 | **Statistical Metrics** | `utils/metrics.py` | **100% Reusable** | Functions `calculate_metrics()`, `generate_classification_report_df()`, and JSON/CSV exporters handle multiclass sentiment outputs consistently. |
 | **Visualization Standards** | `utils/visualization.py` | **100% Reusable** | Standardized 300 DPI seaborn heatmap plotting (`plot_confusion_matrix`) with ordered classes `['Negative', 'Neutral', 'Positive']` and uniform color schemes. |
-| **Ground Truth Dataset** | `Data/processed/banjir_processed_v2.csv` | **100% Reusable** | Contains 8,648 clean rows, preprocessed with LLM completion, regex cleaning, and formal colloquial lexicon normalization (`processed_text_v2`). |
+| **Ground Truth Dataset** | `Data/processed/banjir_processed_v2.csv` | **100% Reusable** | Contains 8,648 clean rows, preprocessed with truncation repair, regex cleaning, and formal colloquial lexicon normalization (`processed_text_v2`). |
 | **Kaggle Synchronization** | `kernel-metadata.json`, `kaggle.yml` | **100% Reusable** | Pre-configured for private GPU execution on Kaggle with attached processed datasets. |
 
 ---

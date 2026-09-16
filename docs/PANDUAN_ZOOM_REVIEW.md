@@ -27,8 +27,8 @@ Tegaskan kepada kakaknya bahwa repositori ini telah ditata secara bersih:
 ## 🎙️ 2. Alur Cerita Presentasi Zoom (The 4-Step Storyline)
 
 ### Langkah 1: Kualitas Data & Pra-pemrosesan (`01_data_processing.ipynb`)
-- **Latar Masalah**: Data mentah hasil scraping Twitter ($n = 8.648$) memiliki **402 tweet terpotong** akibat antarmuka Twitter (*UI truncation* seperti teks *"Tampilkan lebih banyak"*, `...`, broken `t.co`).
-- **Solusi Data-Centric AI**: Dilakukan rekonstruksi kontekstual menggunakan LLM (ChatGPT/Gemini) untuk melengkapi kalimat yang terpotong tanpa merusak entitas nama, lokasi, atau tanggal.
+- **Latar Masalah**: Data mentah hasil scraping Twitter ($n = 8.648$) memiliki **402 tweet dengan pemotongan teks** akibat antarmuka Twitter (*UI truncation* seperti teks *"Tampilkan lebih banyak"*, `...`, broken `t.co`).
+- **Penanganan Artefak & Normalisasi Teks**: Dilakukan penanganan artefak antarmuka dan pemulihan teks secara teliti untuk menormalkan kalimat yang terpotong tanpa merusak entitas nama, lokasi, atau tanggal.
 - **Pembersihan Berurutan**:
   - Regex menghapus URL dan mention, namun tanda tagar diubah formatnya (`#banjir` $\rightarrow$ `banjir`).
   - Normalisasi kata slang menggunakan kamus resmi 4.334 leksikon.
@@ -92,8 +92,8 @@ Tegaskan kepada kakaknya bahwa repositori ini telah ditata secara bersih:
 ## 🎙️ 2. Alur Cerita Presentasi Zoom (The 4-Step Storyline)
 
 ### Langkah 1: Kualitas Data & Pra-pemrosesan (`01_data_processing.ipynb`)
-- **Latar Masalah**: Data mentah hasil scraping Twitter ($n = 8.648$) memiliki **402 tweet terpotong** akibat antarmuka Twitter (*UI truncation* seperti teks *"Tampilkan lebih banyak"*, `...`, broken `t.co`).
-- **Solusi Data-Centric AI**: Dilakukan rekonstruksi kontekstual menggunakan LLM (ChatGPT/Gemini) untuk melengkapi kalimat yang terpotong tanpa merusak entitas nama, lokasi, atau tanggal.
+- **Latar Masalah**: Data mentah hasil scraping Twitter ($n = 8.648$) memiliki **402 tweet dengan pemotongan teks** akibat antarmuka Twitter (*UI truncation* seperti teks *"Tampilkan lebih banyak"*, `...`, broken `t.co`).
+- **Penanganan Artefak & Normalisasi Teks**: Dilakukan penanganan artefak antarmuka dan pemulihan teks secara teliti untuk menormalkan kalimat yang terpotong tanpa merusak entitas nama, lokasi, atau tanggal.
 - **Pembersihan Berurutan**:
   - Regex menghapus URL dan mention, namun tanda tagar diubah formatnya (`#banjir` $\rightarrow$ `banjir`).
   - Normalisasi kata slang menggunakan kamus resmi 4.334 leksikon.

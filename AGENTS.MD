@@ -51,7 +51,7 @@ Sebagai asisten peneliti tingkat lanjut (*Senior Research Assistant*):
 ## 🔄 End-to-End Workflow
 
 1. **Audit & Load**: Validasi integritas skema dan distribusi label data.
-2. **Preprocess Modular**: Terapkan pipeline pembersihan terisolasi (LLM completion $\rightarrow$ regex cleaning $\rightarrow$ slang normalization $\rightarrow$ emoji conversion $\rightarrow$ dual representation stream).
+2. **Preprocess Modular**: Terapkan pipeline pembersihan terisolasi (truncation repair $\rightarrow$ regex cleaning $\rightarrow$ slang normalization $\rightarrow$ emoji conversion $\rightarrow$ dual representation stream).
 3. **Stratified Split**: Kunci pembagian partisi data (72% Train, 8% Val, 20% Test) bebas *leakage*.
 4. **Train & Push to Kaggle**: Generate notebook mandiri, sinkronkan metadata, dan jalankan kernel di Kaggle.
 5. **Monitor Periodic**: Periksa log status setiap 30 menit, diagnosis kendala, dan tangani error secara otomatis.
