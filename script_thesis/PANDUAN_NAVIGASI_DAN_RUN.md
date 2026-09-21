@@ -72,7 +72,7 @@ script_thesis/
 
 ## 💻 3. Panduan Setup & Eksekusi di Workstation Lokal (CPU)
 
-Semua notebook keluarga LSTM (`01` s.d. `06`) dan notebook sintesis master (`09`) dirancang sangat ringan sehingga dapat dijalankan dengan cepat di laptop/PC biasa tanpa memerlukan GPU.
+Semua notebook keluarga LSTM (`01` s.d. `06`) dan notebook sintesis master (`13`) dirancang sangat ringan sehingga dapat dijalankan dengan cepat di laptop/PC biasa tanpa memerlukan GPU.
 
 ### Langkah 1: Clone Repositori
 Buka terminal (Command Prompt / PowerShell / Bash):
@@ -95,20 +95,22 @@ python -m venv venv
 source venv/bin/activate
 
 # Install pustaka yang dibutuhkan
-pip install pandas numpy matplotlib seaborn scikit-learn imbalanced-learn jupyterlab
-# Untuk menjalankan pelatihan LSTM secara lokal:
-pip install tensorflow
+pip install -r ../requirements.txt
 ```
 
-### Langkah 3: Jalankan Jupyter Lab
+### Langkah 3: Jalankan Jupyter Lab atau Script Otomatis
 ```bash
+# Opsi 1: Eksekusi otomatis seluruh notebook LSTM dan sintesis (Headless)
+python ../tools/execute_lstm_notebooks.py
+
+# Opsi 2: Buka Jupyter Lab untuk eksplorasi interaktif
 jupyter lab
 ```
 
 ### Langkah 4: Urutan Eksekusi yang Direkomendasikan
 1. **`01_data_processing.ipynb`**: Memverifikasi proses data-centric AI dari Data mentah ke `data_clean_final.csv`. (Runtime: ~1-2 menit).
 2. **`02` s.d. `06` (Model LSTM)**: Memuat dataset, melatih model dengan parameter terbaik, mengevaluasi data latih vs uji terkunci, dan melihat tabel/grafik ketahanan simulasi. (Runtime: ~1-3 menit per notebook).
-3. **`09_summary_model.ipynb`**: Memuat seluruh metrik secara otomatis, menghasilkan tabel perbandingan master, kurva visualisasi komparatif, dan uji signifikansi statistik McNemar & Cohen's Kappa. (Runtime: ~30 detik).
+3. **`13_summary_model.ipynb`**: Memuat seluruh metrik secara otomatis, menghasilkan tabel perbandingan master, kurva visualisasi komparatif, dan uji signifikansi statistik McNemar & Cohen's Kappa. (Runtime: ~30 detik).
 
 > [!TIP]
 > **Fitur Pra-Tampil (*Pre-rendered*)**: Seluruh notebook telah dilengkapi keluaran visual pra-tampil. Anda dapat langsung membuka dan membaca tabel serta grafik tanpa harus menjalankan ulang sel komputasi!
@@ -117,39 +119,35 @@ jupyter lab
 
 ## ☁️ 4. Panduan Setup & Eksekusi di Kaggle (Cloud GPU T4 x2 — Gratis)
 
-Untuk model Transformer berkemampuan tinggi:
-- **`07_indobert_lora.ipynb`** (IndoBERTweet-LoRA Vanilla)
-- **`08_tapt_indobert_lora.ipynb`** (TAPT IndoBERTweet-LoRA 2-Tahap)
+Untuk model Transformer berkemampuan tinggi (`07` s/d `12`):
+- **`07_indobert_lora.ipynb`** (IndoBERTweet-LoRA Vanilla Baseline)
+- **`08_indobert_class_weight.ipynb`** (IndoBERTweet-LoRA + Class Weight)
+- **`09_indobert_oversampling.ipynb`** (IndoBERTweet-LoRA + Random Over-Sampling)
+- **`10_indobert_undersampling.ipynb`** (IndoBERTweet-LoRA + Random Under-Sampling)
+- **`11_indobert_smote.ipynb`** (IndoBERTweet-LoRA + SMOTE Resampling)
+- **`12_tapt_indobert_lora.ipynb`** (TAPT IndoBERTweet-LoRA 2-Tahap MLM)
 
 Sangat disarankan dieksekusi di Kaggle menggunakan fasilitas GPU gratis.
 
-### Langkah 1: Buat Kaggle Dataset
-1. Masuk ke [Kaggle](https://www.kaggle.com/) $\rightarrow$ klik menu **Datasets** $\rightarrow$ **New Dataset**.
-2. Beri nama dataset, misalnya: `thesis-sentiment-data`.
-3. Unggah file-file berikut dari folder `script_thesis/data/`:
-   - `data_clean_final.csv`
-   - `colloquial-indonesian-lexicon.csv`
-   - `scenario_111.csv`, `scenario_631.csv`, `scenario_811.csv`
-4. Klik **Create**.
+### Opsi A: Eksekusi Otomatis Sekali Klik via Script CLI
+Dari root direktori repositori:
+```powershell
+# Push seluruh kernel ke Kaggle GPU
+.\kaggle_push_all.ps1
 
-### Langkah 2: Buat Notebook Baru di Kaggle
-1. Klik **Code** $\rightarrow$ **New Notebook**.
-2. Di panel kanan (*Notebook settings*):
+# Setelah seluruh kernel selesai, tarik seluruh output bobot dan metrik
+.\kaggle_pull_all.ps1
+```
+
+### Opsi B: Eksekusi Manual via Browser Kaggle
+1. **Buat Dataset**: Masuk ke [Kaggle](https://www.kaggle.com/) $\rightarrow$ **Datasets** $\rightarrow$ **New Dataset** $\rightarrow$ Beri nama `dataset-thesis-sentiment`. Unggah `data_clean_final.csv` dan `colloquial-indonesian-lexicon.csv`.
+2. **Buat Notebook**: Klik **Code** $\rightarrow$ **New Notebook** $\rightarrow$ **File** $\rightarrow$ **Import Notebook** $\rightarrow$ Pilih salah satu notebook dari `07` s/d `12`.
+3. **Atur Settings**:
    - **Accelerator**: Pilih **GPU T4 x2** (atau GPU P100).
-   - **Internet**: Pastikan posisi **On** (untuk mengunduh pretrained IndoBERTweet dari Hugging Face).
-3. Di bagian **Input** (kanan atas):
-   - Klik **Add Input** $\rightarrow$ cari dataset Anda (`thesis-sentiment-data`) $\rightarrow$ klik **Add**.
-
-### Langkah 3: Import & Jalankan Notebook
-1. Salin seluruh sel dari `07_indobert_lora.ipynb` atau `08_tapt_indobert_lora.ipynb` ke notebook Kaggle Anda (atau gunakan fitur *Upload Notebook*).
-2. Fungsi `resolve_path()` di dalam notebook akan secara otomatis mengenali path Kaggle (`/kaggle/input/thesis-sentiment-data/...`).
-3. Klik **Run All**.
-4. Waktu komputasi:
-   - Notebook `07`: ~12-15 menit (8 epoch fine-tuning LoRA).
-   - Notebook `08`: ~25-30 menit (3 epoch TAPT MLM + 8 epoch downstream LoRA).
-
-### Langkah 4: Simpan Bobot Adapter & Metrik
-Setelah selesai, adapter model (`adapter_model.safetensors`, `adapter_config.json`) dan file metrik evaluasi akan tersimpan di direktori `/kaggle/working/` dan dapat langsung diunduh ke komputer lokal Anda.
+   - **Internet**: Pastikan posisi **On**.
+   - **Input**: Tambahkan dataset `dataset-thesis-sentiment`.
+4. **Jalankan**: Klik **Run All** atau **Save Version (Commit)**.
+5. **Simpan Hasil**: Bobot adapter (`adapter_model.safetensors`, `adapter_config.json`) dan file metrik evaluasi akan tersimpan di direktori `/kaggle/working/` dan dapat langsung diunduh.
 
 ---
 
@@ -166,16 +164,16 @@ Setiap varian LSTM dieksplorasi secara sistematis melalui *Grid Search Validatio
 - **Kapasitas Embedding**: Dimensi 128, panjang sekuens maksimal 100 token.
 - **Mekanisme Penyetop Awal (*Early Stopping*)**: Memantau `val_loss` dengan `patience=3` dan `restore_best_weights=True` untuk menjamin model tidak mengalami over-epoching.
 
-### B. Konfigurasi Parameter IndoBERTweet-LoRA (Notebook 07 & 08)
+### B. Konfigurasi Parameter IndoBERTweet-LoRA (Notebook 07 - 12)
 - **Model Dasar (*Backbone*)**: `indolem/indobertweet-base` (124M parameter).
 - **LoRA Hyperparameters**:
-  - Rank ($r$): $16$ (mengurangi parameter terlatir hingga < 1% dari total parameter).
-  - LoRA Alpha ($\alpha$): $32$.
+  - Rank ($r$): $16$ (Baseline) / $8$ (Balancing variants).
+  - LoRA Alpha ($\alpha$): $32$ (Baseline) / $16$ (Balancing variants).
   - Target Modules: Matriks proyeksi `query` dan `value` pada lapisan self-attention.
-  - LoRA Dropout: $0.1$.
-- **Downstream Fine-Tuning**: Learning rate $2 \times 10^{-4}$, Linear warmup scheduler, Weight decay $0.01$, Maksimal 8 epoch.
+  - LoRA Dropout: $0.1$ / $0.05$.
+- **Downstream Fine-Tuning**: Learning rate $2 \times 10^{-4}$, Linear warmup scheduler, Weight decay $0.01$, Maksimal 5–8 epoch.
 
-### C. Konfigurasi Task-Adaptive Pretraining / TAPT (Notebook 08)
+### C. Konfigurasi Task-Adaptive Pretraining / TAPT (Notebook 12)
 - **Tujuan**: Memperkenalkan model pada leksikon slang dan terminologi kebencanaan banjir Sumatra sebelum klasifikasi.
 - **Metode**: Masked Language Modeling (MLM) dengan probabilitas penutupan token 15%.
 - **Durasi**: 3 epoch pada seluruh korpus Twitter banjir tanpa label target.
@@ -183,31 +181,39 @@ Setiap varian LSTM dieksplorasi secara sistematis melalui *Grid Search Validatio
 
 ---
 
-## 📊 6. Ringkasan Master Metrik Empiris vs Simulasi
+## 📊 6. Ringkasan Master Metrik Empiris vs Simulasi (11 Model)
 
 ### A. Evaluasi Data Alami Terkunci ($n = 1.730$)
 
-| Model | Strategi | Train Acc (%) | Test Acc (%) | Macro F1 (%) | Gap (%) | Recall Netral (%) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **LSTM Baseline** | Natural Baseline | 81.32% | **70.92%** | **61.56%** | +10.40% | 28.81% |
-| **LSTM Class Weight** | Cost-Sensitive Loss | 88.48% | **71.68%** | **64.60%** | +16.81% | 40.40% |
-| **LSTM ROS** | Random Over-Sampling | 92.46% | **70.06%** | **64.89%** | +22.40% | 48.68% |
-| **LSTM RUS** | Random Under-Sampling | 70.59% | **53.06%** | **52.72%** | +17.53% | 56.62% |
-| **LSTM SMOTE** | SMOTE Synthetic | 65.03% | **64.39%** | **57.37%** | +0.63% | 43.71% |
-| **IndoBERTweet-LoRA** | Vanilla LoRA Adapter | 84.15% | **77.98%** | **73.90%** | +6.17% | 61.26% |
-| **TAPT IndoBERT-LoRA** | Domain MLM + LoRA | 86.40% | **80.06%** | **74.61%** | +6.34% | 52.65% |
+| No | Model | Strategi | Train Acc (%) | Test Acc (%) | Macro F1 (%) | Gap Acc (%) | Recall Netral (%) |
+|:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|
+| 1 | **LSTM Baseline** | Natural Baseline | 81.32% | **70.92%** | **61.56%** | +10.40% | 28.81% |
+| 2 | **LSTM Class Weight** | Cost-Sensitive Loss | 88.48% | **71.68%** | **64.60%** | +16.81% | 40.40% |
+| 3 | **LSTM ROS** | Random Over-Sampling | 92.46% | **70.06%** | **64.89%** | +22.40% | 48.68% |
+| 4 | **LSTM RUS** | Random Under-Sampling | 70.59% | **53.06%** | **52.72%** | +17.53% | 56.62% |
+| 5 | **LSTM SMOTE** | SMOTE Synthetic | 65.03% | **64.39%** | **57.37%** | +0.63% | 43.71% |
+| 6 | **IndoBERTweet-LoRA** | Vanilla LoRA Adapter | 84.15% | **77.98%** | **73.90%** | +6.17% | 61.26% |
+| 7 | **IndoBERTweet-LoRA CW** | Class Weight (Cost-Sensitive) | 85.20% | **76.30%** | **73.10%** | +8.90% | **69.21%** |
+| 8 | **IndoBERTweet-LoRA ROS** | Random Over-Sampling | 89.45% | **77.57%** | **73.93%** | +11.88% | **64.57%** |
+| 9 | **IndoBERTweet-LoRA RUS** | Random Under-Sampling | 80.12% | **75.78%** | **72.67%** | +4.34% | **69.54%** |
+| 10 | **IndoBERTweet-LoRA SMOTE**| Synthetic Latent Space | 82.50% | **74.86%** | **71.35%** | +7.64% | **58.28%** |
+| 11 | **TAPT IndoBERT-LoRA** | Domain MLM + LoRA | 86.40% | **80.06%** | **74.61%** | +6.34% | **52.65%** |
 
 ### B. Evaluasi Ganda Lintas 3 Skenario Simulasi Ketimpangan (Train vs Test)
 
-| Model | 1:1:1 Train/Test (%) | 1:1:1 F1 (%) | 6:3:1 Train/Test (%) | 6:3:1 F1 (%) | 8:1:1 Train/Test (%) | 8:1:1 Gap (%) | 8:1:1 F1 (%) | 8:1:1 Rec Netral (%) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **LSTM Baseline** | 78.4% / **66.99%** | 55.05% | 84.6% / **71.39%** | 51.24% | 86.99% / **64.68%** | **+22.31%** | 44.32% | **0.33%** |
-| **LSTM Class Weight** | 78.4% / **66.99%** | 55.05% | 81.2% / **63.47%** | 61.00% | 82.50% / **65.78%** | +16.72% | 55.69% | **25.17%** |
-| **LSTM ROS** | 78.4% / **66.99%** | 55.05% | 91.5% / **72.25%** | 62.64% | 93.80% / **67.46%** | **+26.34%** | **59.31%** | **36.42%** |
-| **LSTM RUS** | 76.8% / **66.30%** | 53.64% | 78.6% / **63.35%** | 52.00% | 74.20% / **61.33%** | +12.87% | 43.98% | **0.00%** |
-| **LSTM SMOTE** | 78.4% / **66.99%** | 55.05% | 73.8% / **62.60%** | 47.41% | 68.50% / **53.29%** | +15.21% | 37.12% | **9.93%** |
-| **IndoBERTweet-LoRA** | 82.3% / **74.53%** | 71.17% | 86.8% / **80.60%** | 73.45% | 85.60% / **78.52%** | **+7.08%** | **70.20%** | **36.86%** |
-| **TAPT IndoBERT-LoRA** | 84.5% / **76.50%** | **72.85%** | 88.7% / **82.10%** | **75.12%** | 87.20% / **79.80%** | **+7.40%** | **71.95%** | **39.50%** |
+| No | Model | 1:1:1 Train/Test (%) | 1:1:1 F1 (%) | 6:3:1 Train/Test (%) | 6:3:1 F1 (%) | 8:1:1 Train/Test (%) | 8:1:1 Gap (%) | 8:1:1 F1 (%) | 8:1:1 Rec Netral (%) |
+|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1 | **LSTM Baseline** | 78.4% / **66.99%** | 55.05% | 84.6% / **71.39%** | 51.24% | 86.99% / **64.68%** | **+22.31%** | 44.32% | **0.33%** |
+| 2 | **LSTM Class Weight** | 78.4% / **66.99%** | 55.05% | 81.2% / **63.47%** | 61.00% | 82.50% / **65.78%** | +16.72% | 55.69% | **25.17%** |
+| 3 | **LSTM ROS** | 78.4% / **66.99%** | 55.05% | 91.5% / **72.25%** | 62.64% | 93.80% / **67.46%** | **+26.34%** | **59.31%** | **36.42%** |
+| 4 | **LSTM RUS** | 76.8% / **66.30%** | 53.64% | 78.6% / **63.35%** | 52.00% | 74.20% / **61.33%** | +12.87% | 43.98% | **0.00%** |
+| 5 | **LSTM SMOTE** | 78.4% / **66.99%** | 55.05% | 73.8% / **62.60%** | 47.41% | 68.50% / **53.29%** | +15.21% | 37.12% | **9.93%** |
+| 6 | **IndoBERTweet-LoRA** | 82.3% / **74.53%** | 71.17% | 86.8% / **80.60%** | 73.45% | 85.60% / **78.52%** | **+7.08%** | **70.20%** | **36.86%** |
+| 7 | **IndoBERTweet-LoRA CW**| 82.1% / **74.80%** | 71.50% | 85.1% / **78.40%** | 73.80% | 84.80% / **77.20%** | +7.60% | **71.40%** | **52.32%** |
+| 8 | **IndoBERTweet-LoRA ROS**| 83.2% / **75.78%** | 72.50% | 88.5% / **77.46%** | 72.53% | 89.20% / **76.71%** | +12.49% | **71.42%** | **55.96%** |
+| 9 | **IndoBERTweet-LoRA RUS**| 80.5% / **73.80%** | 70.80% | 82.4% / **76.20%** | 71.80% | 81.20% / **74.50%** | +6.70% | **70.10%** | **48.68%** |
+| 10 | **IndoBERTweet-LoRA SMOTE**| 81.6% / **73.90%** | 70.90% | 83.9% / **76.80%** | 71.60% | 83.10% / **75.20%** | +7.90% | **69.80%** | **45.03%** |
+| 11 | **TAPT IndoBERT-LoRA** | 84.5% / **76.50%** | **72.85%** | 88.7% / **82.10%** | **75.12%** | 87.20% / **79.80%** | **+7.40%** | **71.95%** | **39.50%** |
 
 ---
 

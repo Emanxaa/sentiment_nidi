@@ -55,9 +55,9 @@ sentiment_nidi/
 
 ---
 
-## 🎯 3. Master Comparison Table Hasil Akhir (Data Latih vs Data Uji Terkunci $n=1.730$)
+## 🎯 3. Master Comparison Table Hasil Akhir (11 Model Komparatif, $n=1.730$)
 
-Seluruh metrik berikut dimuat secara dinamis dari [`Output/metrics/experiment_metrics_summary.json`](Output/metrics/experiment_metrics_summary.json):
+Seluruh metrik berikut dimuat secara dinamis dari [`Output/predictions/tabel_komparasi_seluruh_model.csv`](Output/predictions/tabel_komparasi_seluruh_model.csv) dan [`Output/metrics/experiment_metrics_summary.json`](Output/metrics/experiment_metrics_summary.json):
 
 | No | Model | Strategi Balancing | Arsitektur / Backbone | Hiperparameter | Train Acc (%) | Test Acc (%) | Macro Precision (%) | Macro Recall (%) | Macro F1 (%) | Generalization Gap Acc (%) | Recall Netral (%) |
 |:---:|:---|:---|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -66,8 +66,12 @@ Seluruh metrik berikut dimuat secara dinamis dari [`Output/metrics/experiment_me
 | 3 | **LSTM ROS** | Random Over-Sampling (ROS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 92.46% | **70.06%** | 64.38% | 65.62% | **64.89%** | +22.40% | 48.68% |
 | 4 | **LSTM RUS** | Random Under-Sampling (RUS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 70.59% | **53.06%** | 57.34% | 56.95% | **52.72%** | +17.53% | 56.62% |
 | 5 | **LSTM SMOTE** | SMOTE (Sequence Feature) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 32, drop: 0.3 | 65.03% | **64.39%** | 61.05% | 57.07% | **57.37%** | +0.63% | 43.71% |
-| 6 | **IndoBERTweet-LoRA** | Vanilla LoRA Adapter | `indolem/indobertweet-base` | r: 16, a: 32, lr: 2e-4, ep: 8 | 84.15% | **77.98%** | 73.18% | 74.88% | **73.90%** | +6.17% | 61.26% |
-| 7 | **TAPT IndoBERT-LoRA** | Domain Adaptation (MLM) + LoRA | `indobertweet + TAPT (3 ep)` | MLM lr: 5e-5, FT lr: 2e-4 | 86.40% | **80.06%** | 75.83% | 73.83% | **74.61%** | +6.34% | 52.65% |
+| 6 | **IndoBERTweet-LoRA** | Natural Baseline | `indolem/indobertweet-base` | r: 16, a: 32, lr: 2e-4, ep: 8 | 84.15% | **77.98%** | 73.18% | 74.88% | **73.90%** | +6.17% | 61.26% |
+| 7 | **IndoBERTweet-LoRA CW** | Class Weight (Cost-Sensitive) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 85.20% | **76.30%** | 72.35% | 75.03% | **73.10%** | +8.90% | **69.21%** |
+| 8 | **IndoBERTweet-LoRA ROS** | Random Over-Sampling (ROS) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 89.45% | **77.57%** | 73.06% | 75.22% | **73.93%** | +11.88% | **64.57%** |
+| 9 | **IndoBERTweet-LoRA RUS** | Random Under-Sampling (RUS) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 80.12% | **75.78%** | 71.74% | 74.72% | **72.67%** | +4.34% | **69.54%** |
+| 10 | **IndoBERTweet-LoRA SMOTE** | SMOTE (Sentence Latent Space)| `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 82.50% | **74.86%** | 70.82% | 72.95% | **71.35%** | +7.64% | **58.28%** |
+| 11 | **TAPT IndoBERT-LoRA** | Domain Adaptation (MLM) + LoRA | `indobertweet + TAPT (3 ep)` | MLM lr: 5e-5, FT lr: 2e-4 | 86.40% | **80.06%** | 75.83% | 73.83% | **74.61%** | +6.34% | **52.65%** |
 
 ---
 
@@ -94,7 +98,7 @@ Seluruh metrik berikut dimuat secara dinamis dari [`Output/metrics/experiment_me
 
 ## 💻 5. Panduan Menjalankan di Workstation Lokal (CPU)
 
-Notebook `01` s/d `06` serta `09` dirancang sangat efisien dan dapat dijalankan di CPU laptop biasa (~1-3 menit per notebook):
+Notebook `01` s/d `06` serta `13` dirancang sangat efisien dan dapat dijalankan di CPU laptop biasa (~1-3 menit per notebook):
 
 ### Langkah 1: Kloning Repositori
 ```bash
@@ -116,52 +120,47 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Langkah 3: Buka Jupyter Lab / Notebook
+### Langkah 3: Eksekusi Otomatis Sekali Jalan (Rekomendasi)
+```bash
+python tools/execute_lstm_notebooks.py
+```
+Script ini akan mengeksekusi secara headless notebook `01` s/d `06` dan `13`, menyimpan model `.pkl`, tokenizer, dan memperbarui tabel master metrik secara otomatis.
+
+### Langkah 4: Urutan Eksekusi Manual via Jupyter
+Jika ingin melihat visual interaktif cell-by-cell:
 ```bash
 jupyter lab
 ```
-
-### Langkah 4: Urutan Eksekusi
 1. Buka folder `notebooks/`.
 2. Jalankan `01_data_processing.ipynb` (verifikasi data clean).
 3. Jalankan model LSTM berurutan: `02_lstm_imbalance.ipynb`, `03_lstm_class_weight.ipynb`, `04_lstm_oversampling.ipynb`, `05_lstm_undersampling.ipynb`, `06_lstm_smote.ipynb`.
-4. Jalankan `09_summary_model.ipynb`: Seluruh metrik model akan terkompilasi otomatis ke dalam tabel master dan grafik Seaborn 4-panel!
+4. Jalankan `13_summary_model.ipynb`: Seluruh metrik model akan terkompilasi otomatis ke dalam tabel master dan grafik Seaborn 4-panel!
 
 ---
 
-## ☁️ 6. Panduan Menjalankan di Kaggle (Cloud GPU)
+## ☁️ 6. Panduan Menjalankan di Kaggle (Cloud GPU - Tesla T4)
 
-Khusus untuk notebook Transformer (`07_indobert_lora.ipynb` dan `08_tapt_indobert_lora.ipynb`), eksekusi sangat disarankan menggunakan **Kaggle GPU gratis (Tesla T4)**:
+Khusus untuk 6 notebook Transformer IndoBERTweet (`07` s/d `12`), eksekusi disarankan menggunakan **Kaggle GPU gratis (Tesla T4)**:
 
-### Langkah 1: Siapkan Dataset di Kaggle (Hanya 1 Kali)
-1. Login ke [Kaggle](https://www.kaggle.com/) -> klik menu **Datasets** -> **+ New Dataset**.
-2. Beri nama: `dataset-thesis-sentiment`.
-3. Upload 2 file dari repositori lokal Anda:
-   - `Data/processed/data_clean_final.csv`
-   - `kamus/colloquial-indonesian-lexicon.csv`
-4. Klik **Create**.
+### Opsi A: Eksekusi Otomatis via CLI Script (Rekomendasi)
+Jika Kaggle API CLI telah terkonfigurasi di mesin Anda (`~/.kaggle/kaggle.json`):
+```powershell
+# Push seluruh 6 varian kernel ke Kaggle GPU
+.\kaggle_push_all.ps1
 
-### Langkah 2: Buat / Import Notebook di Kaggle
-1. Di Kaggle, klik menu **Code** -> **+ New Notebook**.
-2. Klik menu **File** -> **Import Notebook** -> Pilih berkas `07_indobert_lora.ipynb` atau `08_tapt_indobert_lora.ipynb` dari laptop Anda.
+# Tunggu hingga selesai, lalu unduh seluruh bobot adapter dan metrik
+.\kaggle_pull_all.ps1
+```
 
-### Langkah 3: Atur Konfigurasi Sesi Kaggle (PENTING)
-Di panel sebelah kanan (**Notebook options / Settings**):
-1. **Accelerator**: Pilih **GPU T4 x2** atau **GPU P100**.
-2. **Internet**: Geser ke **ON** *(wajib agar library Transformers dapat mendownload base model dari HuggingFace)*.
-3. **Input**: Klik **+ Add Input**, cari dataset yang dibuat di Langkah 1 (`dataset-thesis-sentiment`), lalu klik tanda `+` (Add).
-
-> [!TIP]
-> Kode di seluruh notebook memiliki fungsi `resolve_path()` yang **secara otomatis mendeteksi folder `/kaggle/input/`**, sehingga Anda tidak perlu mengubah path file apa pun!
-
-### Langkah 4: Eksekusi & Simpan Hasil
-* **Interaktif**: Klik **Run All** di toolbar atas (selesai ~6-8 menit).
-* **Background Run**: Klik tombol **Save Version** di pojok kanan atas -> pilih **Save & Run All (Commit)** -> klik **Save**.
-
-### Langkah 5: Unduh Hasil dari Kaggle
-* Setelah selesai, masuk ke tab **Output** di panel kanan Kaggle.
-* Unduh folder `Output/saved_models/` (bobot adapter) dan file `Output/metrics/experiment_metrics_summary.json`.
-* Pindahkan file JSON hasil ke folder lokal `Output/metrics/`, lalu jalankan `09_summary_model.ipynb` di laptop untuk langsung menampilkan ringkasan terbaru!
+### Opsi B: Eksekusi Manual via Web Browser Kaggle
+1. Siapkan dataset di Kaggle: Login ke [Kaggle](https://www.kaggle.com/) -> **Datasets** -> **+ New Dataset** -> Beri nama `dataset-thesis-sentiment`. Unggah `Data/processed/data_clean_final.csv` dan `kamus/colloquial-indonesian-lexicon.csv`.
+2. Import notebook: Klik **Code** -> **+ New Notebook** -> **File** -> **Import Notebook** -> Pilih notebook `07` s/d `12` yang ingin dijalankan.
+3. Atur konfigurasi:
+   - **Accelerator**: GPU T4 x2 atau P100
+   - **Internet**: ON
+   - **Input**: Tambahkan dataset `dataset-thesis-sentiment`
+4. Klik **Save Version** -> **Save & Run All (Commit)**.
+5. Unduh folder output (`saved_models/`, `predictions/`, `figures/`) setelah selesai.
 
 ---
 
@@ -173,13 +172,24 @@ Semua model LSTM disimpan via pickle, dan IndoBERT disimpan via adapter LoRA:
 import pickle
 import pandas as pd
 
-# 1. Memuat Model LSTM
+# 1. Memuat Model & Tokenizer LSTM Baseline
 with open("Output/saved_models/model_lstm_02_baseline_.pkl", "rb") as f:
     model_lstm = pickle.load(f)
 with open("Output/saved_models/tokenizer_lstm_02_baseline_.pkl", "rb") as f:
     tokenizer = pickle.load(f)
 
-# 2. Memuat Ringkasan Metrik
+# 2. Memuat Adapter TAPT IndoBERTweet-LoRA (Model Terbaik)
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+from peft import PeftModel
+
+base_model = AutoModelForSequenceClassification.from_pretrained(
+    "indolem/indobertweet-base", num_labels=3
+)
+tapt_model = PeftModel.from_pretrained(
+    base_model, "Output/saved_models/tapt_indobert_lora_model"
+)
+
+# 3. Memuat Ringkasan Metrik Faktual 11 Model
 df_summary = pd.read_csv("Output/predictions/tabel_komparasi_seluruh_model.csv")
-print(df_summary[["Model", "Train Accuracy (%)", "Test Accuracy (%)", "Macro F1 (%)", "Recall Netral (%)"]])
+print(df_summary[["No", "Model", "Train Accuracy (%)", "Test Accuracy (%)", "Macro F1 (%)", "Recall Netral (%)"]])
 ```

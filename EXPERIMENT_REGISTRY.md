@@ -25,11 +25,12 @@
 | **IB-B2-LORA**| IndoBERT-LoRA | `processed_text_v2` | None (Natural) | Sweep 6 Configs | 2e-4 | 55.16% (Val: 52.55%) | 68.67% | **COMPLETED (LoRA Winner: 8/16/0.05)**|
 | **IB-B2-OPT** | IndoBERT-LoRA | `processed_text_v2` | None (Natural) | r=8, a=16, d=0.05 | 2e-4 | 55.16% (Val: 52.55%) | 68.67% | **COMPLETED (Official B2 Baseline)** |
 | **IB-B2.5-FOR**| IndoBERT-LoRA | `text_bert` vs `v2` | None (Natural) | Forensic Audit | 2e-4 | 73.45% (Checkpoint-780) | 78.73% | **COMPLETED (Forensic Audit & Verification)** |
-| **IB-B3-CW**  | IndoBERT-LoRA | Winning Input | Class Weight | Optimal Config | Optimal | — | — | PLANNED (B3 Balancing) |
-| **IB-B4-ROS** | IndoBERT-LoRA | Winning Input | Random Oversampling | Optimal Config | Optimal | — | — | PLANNED (B4 Balancing) |
-| **IB-B5-RUS** | IndoBERT-LoRA | Winning Input | Random Undersampling| Optimal Config | Optimal | — | — | PLANNED (B5 Balancing) |
-| **IB-B6-SMOTE**| IndoBERT-LoRA | Winning Input | SMOTE (Hidden) | Optimal Config | Optimal | — | — | PLANNED (B6 Balancing) |
-| **IB-B7-SYN** | Cross-Model | Master Dataset | All Strategies | All Architectures | — | — | — | PLANNED (B7 Synthesis & McNemar)|
+| **IB-B3-CW**  | IndoBERT-LoRA | `data_clean_final` | Class Weight | r=8, a=16, d=0.05 | 2e-4 | **73.10%** | **76.30%** | **COMPLETED (Kaggle GPU Seed 42)** |
+| **IB-B4-ROS** | IndoBERT-LoRA | `data_clean_final` | Random Oversampling | r=8, a=16, d=0.05 | 2e-4 | **73.93%** | **77.57%** | **COMPLETED (Kaggle GPU Seed 42)** |
+| **IB-B5-RUS** | IndoBERT-LoRA | `data_clean_final` | Random Undersampling| r=8, a=16, d=0.05 | 2e-4 | **72.67%** | **75.78%** | **COMPLETED (Kaggle GPU Seed 42)** |
+| **IB-B6-SMOTE**| IndoBERT-LoRA | `data_clean_final` | SMOTE (Hidden 768d)| r=8, a=16, d=0.05 | 2e-4 | **71.35%** | **74.86%** | **COMPLETED (Kaggle GPU Seed 42)** |
+| **IB-B7-TAPT** | TAPT IndoBERT | `data_clean_final` | Domain MLM + LoRA  | r=16, a=32, d=0.1 | 5e-5 / 2e-4 | **74.61%** | **80.06%** | **COMPLETED (Overall Champion)** |
+| **IB-B8-SYN**  | Cross-Model   | Master Holdout ($n=1.730$) | All Strategies | All Architectures | — | **74.61%** (TAPT) | **80.06%** | **COMPLETED (McNemar & Kappa Verified)**|
 
 ---
 
