@@ -1,0 +1,16 @@
+{
+  "id": "emanuelembuaijdak/thesis-10-indobert-undersampling",
+  "title": "thesis-10-indobert-undersampling",
+  "code_file": "10_indobert_undersampling.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "emanuelembuaijdak/thesis-indobert-processed-data"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

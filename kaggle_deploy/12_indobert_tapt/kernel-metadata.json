@@ -1,0 +1,16 @@
+{
+  "id": "emanuelembuaijdak/thesis-12-indobert-tapt",
+  "title": "thesis-12-indobert-tapt",
+  "code_file": "12_tapt_indobert_lora.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "emanuelembuaijdak/thesis-indobert-processed-data"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
