@@ -27,7 +27,17 @@ def main():
     for idx, row in df.iterrows():
         print(f"  {row['No']}. {row['Model']}: Train Acc {row['Train Accuracy (%)']}%, Test Acc {row['Test Accuracy (%)']}%, Test F1 {row['Macro F1 (%)']}%, Recall Netral {row['Recall Netral (%)']}%")
 
-    print("\n=== 4. VERIFYING SAVED MODELS IN Output/saved_models/ ===")
+    print("\n=== 4. VERIFYING EXPERIMENT METRICS SUMMARY JSON ===")
+    for json_path in ["Output/metrics/experiment_metrics_summary.json", "script_thesis/outputs/metrics/experiment_metrics_summary.json"]:
+        assert os.path.exists(json_path), f"File not found: {json_path}"
+        with open(json_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        print(f"  [OK] {json_path}: {len(data)} models registered")
+        assert len(data) == 11, f"Expected 11 models in {json_path}, got {len(data)}"
+        numbers = sorted([m["No"] for m in data.values()])
+        assert numbers == list(range(1, 12)), f"Expected models 1..11, got {numbers}"
+
+    print("\n=== 5. VERIFYING SAVED MODELS IN Output/saved_models/ ===")
     saved_models_dir = "Output/saved_models"
     entries = os.listdir(saved_models_dir)
     print(f"Entries in {saved_models_dir}: {len(entries)}")
