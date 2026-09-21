@@ -40,6 +40,10 @@ scheduler.pt
 checkpoint-*/
 *checkpoint*/
 
+# --- Kecualikan Bobot Model Faktual & Dataset Split untuk Replikasi Klien (Ukuran aman < 16 MB) ---
+!Output/saved_models/**
+!Data/processed/split_data_v2.pkl
+
 # --- Direktori Model Output Berat ---
 Output/simulated/
 Output/empirical/
