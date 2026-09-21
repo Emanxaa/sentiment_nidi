@@ -10,5 +10,13 @@
   "emanuelembuaijdak/thesis-10-indobert-undersampling": {
     "status": "COMPLETE",
     "synced": true
+  },
+  "emanuelembuaijdak/thesis-09-indobert-oversampling": {
+    "status": "COMPLETE",
+    "synced": true
+  },
+  "emanuelembuaijdak/thesis-11-indobert-smote": {
+    "status": "COMPLETE",
+    "synced": true
   }
 }
