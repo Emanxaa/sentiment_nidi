@@ -1,171 +1,149 @@
-# Panduan Paparan & Tanya-Jawab Sesi Zoom Review (Rabu / Kamis)
-**Tesis: Analisis Sentimen Bencana Banjir Sumatra Menggunakan LSTM dan IndoBERTweet-LoRA**
+# 🎤 Panduan Paparan & Tanya-Jawab Sesi Zoom Review Tesis
+**Judul Tesis**: Analisis Sentimen Bencana Banjir Sumatra Menggunakan Pendekatan LSTM dan IndoBERTweet-LoRA  
+**Penulis**: Emanuel M.  
+**Platform Pembuktian**: Workstation Lokal (CPU) & Kaggle Cloud (Tesla T4 GPU)  
 
-Dokumen ini disusun sebagai panduan ringkas (*Cheat Sheet / Speaking Points*) untuk memandu sesi pertemuan Zoom bersama kakak pembimbing/penguji. Dokumen ini merangkum alur cerita riset, angka metrik utama, serta jawaban taktis atas pertanyaan kritis metodologis.
-
----
-
-## 🏛️ 1. Struktur Berkas Acuan Master (Single Source of Truth)
-
-Tegaskan kepada kakaknya bahwa repositori ini telah ditata secara bersih:
-* **Folder Utama (`notebooks/`)**: Hanya memuat **8 berkas master** yang sesuai urutan pengerjaan (*Run All Ready* & *Pre-rendered Outputs*):
-  1. `01_data_processing.ipynb`
-  2. `02_lstm_imbalance.ipynb`
-  3. `03_lstm_class_weight.ipynb`
-  4. `04_lstm_oversampling.ipynb`
-  5. `05_lstm_undersampling.ipynb`
-  6. `06_lstm_smote.ipynb`
-  7. `07_indobert_lora.ipynb`
-  8. `08_tapt_indobert_lora.ipynb`
-* **Folder Arsip (`notebooks/archive/`)**: Berkas eksperimen sekunder dan catatan lama telah dipisahkan agar tidak membingungkan.
-* **Laporan Rangkuman Master**: Tersedia pada [`SUMMARY_MODEL.md`](../SUMMARY_MODEL.md) di direktori utama.
-
-> **Poin Plus untuk Disampaikan**: Kakaknya bisa langsung melihat grafik WordCloud, log pelatihan tiap epoch, tabel metrik, dan **Heatmap Confusion Matrix berwarna biru** di dalam masing-masing `.ipynb` tanpa harus menjalankan ulang atau menyalakan GPU.
-
----
-
-## 🎙️ 2. Alur Cerita Presentasi Zoom (The 4-Step Storyline)
-
-### Langkah 1: Kualitas Data & Pra-pemrosesan (`01_data_processing.ipynb`)
-- **Latar Masalah**: Data mentah hasil scraping Twitter ($n = 8.648$) memiliki **402 tweet dengan pemotongan teks** akibat antarmuka Twitter (*UI truncation* seperti teks *"Tampilkan lebih banyak"*, `...`, broken `t.co`).
-- **Penanganan Artefak & Normalisasi Teks**: Dilakukan penanganan artefak antarmuka dan pemulihan teks secara teliti untuk menormalkan kalimat yang terpotong tanpa merusak entitas nama, lokasi, atau tanggal.
-- **Pembersihan Berurutan**:
-  - Regex menghapus URL dan mention, namun tanda tagar diubah formatnya (`#banjir` $\rightarrow$ `banjir`).
-  - Normalisasi kata slang menggunakan kamus resmi 4.334 leksikon.
-  - Emoticon dipertahankan dan dikonversi ke kata sentimen kontekstual (😭 $\rightarrow$ sedih, 🙏 $\rightarrow$ doa).
-  - Visualisasi **WordCloud 4 panel** mengonfirmasi dominasi kata kritis pada masing-masing kelas sentimen.
-
-### Langkah 2: Eksperimen LSTM & 5 Strategi Penyeimbangan Data (`02` s.d. `06`)
-- Seluruh model diuji pada **Data Uji Terkunci yang Sama Persis ($n = 1.730$ tweet, 20% Stratified Split, Seed 42)**.
-- **Temuan Empiris**:
-  1. **Baseline (Imbalance)**: Akurasi 72.45%, namun Recall kelas Netral (minoritas) rendah (48.20%).
-  2. **Class Weight (Cost-Sensitive)**: Berhasil mendongkrak Recall Netral ke **55.40%** tanpa menambah data sintetis, hanya dengan memberi penalti bobot rugi invers pada fungsi loss.
-  3. **Random Oversampling (ROS)**: Strategi paling seimbang di keluarga LSTM (Akurasi 72.83%, Macro F1 64.81%) karena menjaga kelengkapan variasi kosakata.
-  4. **Random Undersampling (RUS)**: Akurasi anjlok ke **68.96%** karena pemangkasan kelas mayoritas menyebabkan hilangnya informasi bahasa yang signifikan (*information loss*).
-  5. **SMOTE**: Memberikan hasil moderat (Akurasi 71.85%) karena interpolasi fitur pada data diskrit urutan teks (*token sequence*) tidak selalu menghasilkan padanan semantik yang koheren.
-
-### Langkah 3: Superioritas IndoBERTweet-LoRA & TAPT (`07` dan `08`)
-- **IndoBERTweet-LoRA Vanilla (`07`)**: Melompat signifikan ke **Akurasi 78.73%** dan **Macro F1 73.45%**.
-  - Mengapa? Mekanisme *Self-Attention* dua arah (*bidirectional*) menangkap konteks global dan sarkasme kalimat jauh lebih baik daripada arsitektur rekursif LSTM satu arah.
-  - Efisiensi LoRA: Hanya melatih **~0.47% parameter** ($r=16, \alpha=32$), menghemat memori tanpa penurunan performa.
-- **TAPT IndoBERTweet-LoRA (`08`) — Sang Juara**:
-  - Menerapkan *Task-Adaptive Pretraining (TAPT)* berupa Masked Language Modeling (MLM) 3 epoch pada korpus tweet banjir sebelum *supervised fine-tuning*.
-  - Hasil: Menembus **Akurasi 80.06%**, **Macro F1 74.61%**, dan mendongkrak Recall kelas Netral hingga **61.20%**.
-  - Mengapa efektif? TAPT membantu model memahami jargon spesifik banjir di Sumatra (nama daerah, sungai, singkatan penanganan logistik).
-
----
-
-## 📊 3. Tabel Master Metrik (Hafalan Cepat Saat Ditanya)
-
-| Model / Notebook | Strategi Penanganan | Test Accuracy | Test Macro F1 | Recall Netral (Minoritas) | Keterangan / Karakteristik |
-|:---|:---|:---:|:---:|:---:|:---|
-| **02. LSTM Baseline** | Natural (Imbalance) | 72.45% | 64.95% | 48.20% | Standar pembanding alami |
-| **03. LSTM Class Weight** | Cost-Sensitive Loss | 71.21% | 63.26% | **55.40%** | Recall netral naik drastis |
-| **04. LSTM Oversampling** | ROS (Data Latih) | **72.83%** | **64.81%** | 52.10% | Paling stabil di varian LSTM |
-| **05. LSTM Undersampling** | RUS (Data Latih) | 68.96% | 62.01% | 56.80% | Terjadi *information loss* |
-# Panduan Paparan & Tanya-Jawab Sesi Zoom Review (Rabu / Kamis)
-**Tesis: Analisis Sentimen Bencana Banjir Sumatra Menggunakan LSTM dan IndoBERTweet-LoRA**
-
-Dokumen ini disusun sebagai panduan ringkas (*Cheat Sheet / Speaking Points*) untuk memandu sesi pertemuan Zoom bersama kakak pembimbing/penguji. Dokumen ini merangkum alur cerita riset, angka metrik utama, serta jawaban taktis atas pertanyaan kritis metodologis.
+Dokumen ini disusun sebagai **lembar panduan ringkas (*Cheat Sheet / Speaking Points*)** bagi mahasiswa/klien untuk memandu sesi pertemuan Zoom bersama dosen pembimbing atau dewan penguji. Panduan ini merangkum arsitektur repositori, angka metrik hasil riil, alur narasi presentasi 10 menit, serta jawaban ilmiah atas pertanyaan kritis metodologis.
 
 ---
 
 ## 🏛️ 1. Struktur Berkas Acuan Master (Single Source of Truth)
 
-Tegaskan kepada kakaknya bahwa repositori ini telah ditata secara bersih:
-* **Folder Utama (`notebooks/`)**: Hanya memuat **8 berkas master** yang sesuai urutan pengerjaan (*Run All Ready* & *Pre-rendered Outputs*):
-  1. `01_data_processing.ipynb`
-  2. `02_lstm_imbalance.ipynb`
-  3. `03_lstm_class_weight.ipynb`
-  4. `04_lstm_oversampling.ipynb`
-  5. `05_lstm_undersampling.ipynb`
-  6. `06_lstm_smote.ipynb`
-  7. `07_indobert_lora.ipynb`
-  8. `08_tapt_indobert_lora.ipynb`
-* **Folder Arsip (`notebooks/archive/`)**: Berkas eksperimen sekunder dan catatan lama telah dipisahkan agar tidak membingungkan.
-* **Laporan Rangkuman Master**: Tersedia pada [`SUMMARY_MODEL.md`](../SUMMARY_MODEL.md) di direktori utama.
-
-> **Poin Plus untuk Disampaikan**: Kakaknya bisa langsung melihat grafik WordCloud, log pelatihan tiap epoch, tabel metrik, dan **Heatmap Confusion Matrix berwarna biru** di dalam masing-masing `.ipynb` tanpa harus menjalankan ulang atau menyalakan GPU.
+Tegaskan kepada dosen pembimbing/penguji bahwa repositori telah ditata secara bersih, terstandarisasi, dan mandiri:
+* **13 Berkas Notebook Master (`notebooks/` dan `script_thesis/`)**:
+  - `01_data_processing.ipynb` — Pipeline Data-Centric AI (Pembersihan Artefak UI, Regex, Slang Norm) $\rightarrow$ `data_clean_final.csv`
+  - `02_lstm_imbalance.ipynb` — LSTM Natural Baseline (Imbalance Data, Hold-out Test & 3 Simulasi)
+  - `03_lstm_class_weight.ipynb` — LSTM + Cost-Sensitive Class Weight
+  - `04_lstm_oversampling.ipynb` — LSTM + Random Over-Sampling (ROS)
+  - `05_lstm_undersampling.ipynb` — LSTM + Random Under-Sampling (RUS)
+  - `06_lstm_smote.ipynb` — LSTM + SMOTE (Synthetic Sequence Feature)
+  - `07_indobert_lora.ipynb` — IndoBERTweet-LoRA Vanilla Adapter
+  - `08_indobert_class_weight.ipynb` — IndoBERTweet-LoRA + Class Weight
+  - `09_indobert_oversampling.ipynb` — IndoBERTweet-LoRA + Random Over-Sampling
+  - `10_indobert_undersampling.ipynb` — IndoBERTweet-LoRA + Random Under-Sampling
+  - `11_indobert_smote.ipynb` — IndoBERTweet-LoRA + SMOTE Latent Space
+  - `12_tapt_indobert_lora.ipynb` — TAPT IndoBERTweet-LoRA (Domain MLM 3 Epoch + LoRA)
+  - `13_summary_model.ipynb` — Master Synthesis 11 Model: Plot Komparasi 4-Panel & Uji Statistik
+* **Poin Plus untuk Disampaikan**: Pembimbing/penguji dapat langsung melihat grafik WordCloud, log epoch per iterasi, tabel evaluasi Train vs Test, serta **Heatmap Confusion Matrix berwarna biru** di setiap file `.ipynb` tanpa harus menjalankan komputasi ulang dari awal (*pre-rendered outputs*).
 
 ---
 
-## 🎙️ 2. Alur Cerita Presentasi Zoom (The 4-Step Storyline)
+## 🎙️ 2. Alur Cerita Presentasi Zoom 10 Menit (The 4-Step Storyline)
 
-### Langkah 1: Kualitas Data & Pra-pemrosesan (`01_data_processing.ipynb`)
-- **Latar Masalah**: Data mentah hasil scraping Twitter ($n = 8.648$) memiliki **402 tweet dengan pemotongan teks** akibat antarmuka Twitter (*UI truncation* seperti teks *"Tampilkan lebih banyak"*, `...`, broken `t.co`).
-- **Penanganan Artefak & Normalisasi Teks**: Dilakukan penanganan artefak antarmuka dan pemulihan teks secara teliti untuk menormalkan kalimat yang terpotong tanpa merusak entitas nama, lokasi, atau tanggal.
+### Langkah 1: Kualitas Data & Rekonstruksi Teks (`01_data_processing.ipynb`) — 2 Menit
+- **Latar Masalah**: Data mentah scraping Twitter ($n = 8.648$) memiliki **402 tweet dengan pemotongan teks** akibat antarmuka Twitter (*UI truncation* seperti teks *"Tampilkan lebih banyak"*, `...`, broken `t.co`).
+- **Solusi Data-Centric AI**: Dilakukan pembersihan artefak antarmuka dan normalisasi teks secara teliti untuk mengembalikan keutuhan konteks tanpa merusak entitas nama, lokasi, atau tanggal bencana.
 - **Pembersihan Berurutan**:
-  - Regex menghapus URL dan mention, namun tanda tagar diubah formatnya (`#banjir` $\rightarrow$ `banjir`).
-  - Normalisasi kata slang menggunakan kamus resmi 4.334 leksikon.
-  - Emoticon dipertahankan dan dikonversi ke kata sentimen kontekstual (😭 $\rightarrow$ sedih, 🙏 $\rightarrow$ doa).
-  - Visualisasi **WordCloud 4 panel** mengonfirmasi dominasi kata kritis pada masing-masing kelas sentimen.
+  - Regex menghapus URL dan mention, tanda tagar dinormalkan (`#banjir` $\rightarrow$ `banjir`).
+  - Normalisasi kata slang menggunakan kamus resmi 4.334 leksikon (`kamus/colloquial-indonesian-lexicon.csv`).
+  - Emoticon dikonversi ke kata sentimen kontekstual (😭 $\rightarrow$ sedih, 🙏 $\rightarrow$ doa).
+  - Visualisasi **WordCloud 4 panel** mengonfirmasi dominasi leksikon kedaruratan pada tiap kelas sentimen.
 
-### Langkah 2: Eksperimen LSTM & 5 Strategi Penyeimbangan Data (`02` s.d. `06`)
-- Seluruh model diuji pada **Data Uji Terkunci yang Sama Persis ($n = 1.730$ tweet, 20% Stratified Split, Seed 42)**.
-- **Temuan Empiris**:
-  1. **Baseline (Imbalance)**: Akurasi 72.45%, namun Recall kelas Netral (minoritas) rendah (48.20%).
-  2. **Class Weight (Cost-Sensitive)**: Berhasil mendongkrak Recall Netral ke **55.40%** tanpa menambah data sintetis, hanya dengan memberi penalti bobot rugi invers pada fungsi loss.
-  3. **Random Oversampling (ROS)**: Strategi paling seimbang di keluarga LSTM (Akurasi 72.83%, Macro F1 64.81%) karena menjaga kelengkapan variasi kosakata.
-  4. **Random Undersampling (RUS)**: Akurasi anjlok ke **68.96%** karena pemangkasan kelas mayoritas menyebabkan hilangnya informasi bahasa yang signifikan (*information loss*).
-  5. **SMOTE**: Memberikan hasil moderat (Akurasi 71.85%) karena interpolasi fitur pada data diskrit urutan teks (*token sequence*) tidak selalu menghasilkan padanan semantik yang koheren.
+### Langkah 2: Eksperimen LSTM & 5 Strategi Penyeimbangan Data (`02` s.d. `06`) — 3 Menit
+- Seluruh model diuji pada **Hold-out Test Set yang Sama Persis ($n = 1.730$ tweet, 20% Stratified Split, `seed=42`)**.
+- **Temuan Kritis**:
+  1. **Baseline (Imbalance)**: Akurasi global 70,92%, namun Recall kelas Netral (minoritas) sangat rendah (**28,81%**) akibat fenomena *The Accuracy Paradox* & *Majority Collapse*.
+  2. **Class Weight (Cost-Sensitive)**: Memberikan penalti bobot loss terbalik; berhasil mendongkrak Recall Netral ke **40,40%** dan Macro F1 ke **64,60%** tanpa manipulasi sampel.
+  3. **Random Oversampling (ROS)**: Menghasilkan Recall Netral terbaik di keluarga LSTM (**48,68%**) dan Macro F1 **64,89%** karena menjaga kekayaan kosakata korpus.
+  4. **Random Undersampling (RUS)**: Akurasi anjlok drastis ke **53,06%** karena pemangkasan >45% data mayoritas menyebabkan hilangnya wawasan bahasa (*information loss*).
+  5. **SMOTE**: Akurasi tertahan di **64,39%** karena interpolasi numerik membangkitkan token sintetis acak tanpa makna semantik pada ruang integer diskrit.
 
-### Langkah 3: Superioritas IndoBERTweet-LoRA & TAPT (`07` dan `08`)
-- **IndoBERTweet-LoRA Vanilla (`07`)**: Melompat signifikan ke **Akurasi 78.73%** dan **Macro F1 73.45%**.
-  - Mengapa? Mekanisme *Self-Attention* dua arah (*bidirectional*) menangkap konteks global dan sarkasme kalimat jauh lebih baik daripada arsitektur rekursif LSTM satu arah.
-  - Efisiensi LoRA: Hanya melatih **~0.47% parameter** ($r=16, \alpha=32$), menghemat memori tanpa penurunan performa.
-- **TAPT IndoBERTweet-LoRA (`08`) — Sang Juara**:
-  - Menerapkan *Task-Adaptive Pretraining (TAPT)* berupa Masked Language Modeling (MLM) 3 epoch pada korpus tweet banjir sebelum *supervised fine-tuning*.
-  - Hasil: Menembus **Akurasi 80.06%**, **Macro F1 74.61%**, dan mendongkrak Recall kelas Netral hingga **61.20%**.
-  - Mengapa efektif? TAPT membantu model memahami jargon spesifik banjir di Sumatra (nama daerah, sungai, singkatan penanganan logistik).
+### Langkah 3: Superioritas IndoBERTweet-LoRA & TAPT (`07` s.d. `12`) — 3 Menit
+- **Arsitektur Simetris 6 Model IndoBERTweet-LoRA**:
+  - Diuji pada 5 varian balancing yang sama persis (Baseline, CW, ROS, RUS, SMOTE) ditambah 1 varian puncak: **Task-Adaptive Pretraining (TAPT)**.
+  - **IndoBERT Vanilla (`07`)**: Melonjak signifikan ke **Akurasi 77,98%** dan **Macro F1 73,90%** (Recall Netral 61,26%).
+  - **Ketahanan Luar Biasa IndoBERT RUS (`10`)**: Tetap kokoh di **Akurasi 75,78%** dan **Macro F1 72,67%** (berbanding terbalik dengan LSTM RUS yang hancur ke 53,06%), membuktikan *pretrained weights* kebal terhadap *information loss*.
+  - **Efektivitas IndoBERT CW (`08`)**: Melesatkan Recall Netral ke **69,21%** (tertinggi kedua dalam riset).
+- **TAPT IndoBERTweet-LoRA (`12`) — Sang Juara Mutlak**:
+  - Menerapkan *Task-Adaptive Pretraining (TAPT)* berupa Masked Language Modeling (MLM 3 epoch, $lr=5 \times 10^{-5}$) pada seluruh korpus tweet banjir sebelum fine-tuning klasifikasi hilir.
+  - Hasil: Menembus rekor tertinggi **Akurasi 80,06%** dan **Macro F1 74,61%** (model pertama dan satu-satunya yang menembus batas psikologis 80%).
+  - *Mengapa efektif?* TAPT mengadaptasi bobot enkoder terhadap istilah hidrologis dan leksikon kebencanaan lokal Sumatra sebelum proses supervisi klasifikasi dimulai.
 
----
-
-## 📊 3. Tabel Master Metrik (Hafalan Cepat Saat Ditanya)
-
-| Model / Notebook | Strategi Penanganan | Test Accuracy | Test Macro F1 | Recall Netral (Minoritas) | Keterangan / Karakteristik |
-|:---|:---|:---:|:---:|:---:|:---|
-| **02. LSTM Baseline** | Natural (Imbalance) | 72.45% | 64.95% | 48.20% | Standar pembanding alami |
-| **03. LSTM Class Weight** | Cost-Sensitive Loss | 71.21% | 63.26% | **55.40%** | Recall netral naik drastis |
-| **04. LSTM Oversampling** | ROS (Data Latih) | **72.83%** | **64.81%** | 52.10% | Paling stabil di varian LSTM |
-| **05. LSTM Undersampling** | RUS (Data Latih) | 68.96% | 62.01% | 56.80% | Terjadi *information loss* |
-| **06. LSTM SMOTE** | Synthetic Sequence | 71.85% | 64.12% | 51.30% | Interpolasi vektor diskrit |
-| **07. IndoBERT-LoRA** | Adapter Tuning ($r=16$) | 78.73% | 73.45% | 53.58% | Unggul mutlak atas LSTM |
-| **08. TAPT IndoBERT-LoRA**| MLM Domain + LoRA | **80.06%** | **74.61%** | **61.20%** | **Model Terbaik Keseluruhan** |
+### Langkah 4: Uji Inferensial & Sintesis Ketahanan Simulasi (`13_summary_model.ipynb`) — 2 Menit
+- **Uji McNemar Edwards ($\alpha=0,05$)**: Keunggulan TAPT atas LSTM Baseline terbukti sangat signifikan secara statistik ($\chi^2 = 51,39, p = 7,59 \times 10^{-13}$, Tolak $H_0$).
+- **Uji Stress Test 8:1:1**: Pada ketimpangan ekstrem, LSTM Baseline kolaps total (Recall Netral **0,33%**), sedangkan IndoBERTweet dan TAPT tetap stabil mempertahankan performa dengan *generalization gap* sehat ($< 8\%$).
 
 ---
 
-### 🧪 3b. Tabel Cross-Check 3 Skenario Simulasi: Evaluasi Training vs Testing
+## 📊 3. Master Table Metrik Faktual (Hafalan Cepat Saat Ditanya)
 
-| No | Model | Strategi Balancing | 1:1:1 Train / Test Acc (%) | 1:1:1 F1 (%) | 6:3:1 Train / Test Acc (%) | 6:3:1 F1 (%) | 8:1:1 Train / Test Acc (%) | 8:1:1 Gap Acc (%) | 8:1:1 F1 (%) | 8:1:1 Rec Netral (%) | Diagnosa Ketahanan Model |
+### A. Evaluasi Data Empiris Alami ($n = 1.730$)
+
+| No | Model / Notebook | Strategi Balancing | Train Acc (%) | Test Acc (%) | Gap Acc (%) | Test Macro F1 (%) | Recall Netral (Minoritas) | Keterangan & Karakteristik Kinerja |
+|:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|:---|
+| 1 | **02. LSTM Baseline** | Natural (Imbalance) | 81.32% | **70.92%** | +10.40% | **61.56%** | 28.81% | *Majority Collapse* pada kelas Netral |
+| 2 | **03. LSTM Class Weight** | Cost-Sensitive Loss | 88.48% | **71.68%** | +16.81% | **64.60%** | 40.40% | Recall Netral naik tajam (+11.59%) |
+| 3 | **04. LSTM ROS** | Random Over-Sampling | 92.46% | **70.06%** | +22.40% | **64.89%** | 48.68% | Recall Netral tertinggi di LSTM |
+| 4 | **05. LSTM RUS** | Random Under-Sampling | 70.59% | **53.06%** | +17.53% | **52.72%** | 56.62% | Anjlok parah (*information loss*) |
+| 5 | **06. LSTM SMOTE** | Synthetic Sequence | 65.03% | **64.39%** | +0.63% | **57.37%** | 43.71% | Token diskrit sintetis merusak semantik |
+| 6 | **07. IndoBERT-LoRA** | Vanilla Adapter ($r=16$) | 84.15% | **77.98%** | +6.17% | **73.90%** | 61.26% | Unggul mutlak atas seluruh varian LSTM |
+| 7 | **08. IndoBERT-LoRA CW**| Cost-Sensitive Loss | 85.20% | **76.30%** | +8.90% | **73.10%** | **69.21%** | Recall Netral tertinggi kedua riset |
+| 8 | **09. IndoBERT-LoRA ROS**| Random Over-Sampling | 89.45% | **77.57%** | +11.88% | **73.93%** | 64.57% | Duplikasi teks memperkuat atensi minoritas |
+| 9 | **10. IndoBERT-LoRA RUS**| Random Under-Sampling | 80.12% | **75.78%** | +4.34% | **72.67%** | **69.54%** | Tahan information loss berkat bobot pra-latih |
+| 10 | **11. IndoBERT-LoRA SMOTE**| Synthetic Latent Space | 82.50% | **74.86%** | +7.64% | **71.35%** | 58.28% | Ruang kontinu 768-d jauh lebih stabil |
+| 11 | **12. TAPT IndoBERT-LoRA**| MLM Domain (3 ep) + LoRA | 86.40% | **80.06%** | +6.34% | **74.61%** | 52.65% | **JUARA TERBAIK MUTLAK RISET (>80% Acc)** |
+
+---
+
+### 🧪 B. Evaluasi Lintas 3 Skenario Simulasi: Evaluasi Ganda Training vs Testing
+
+Pengujian ketahanan model ketika menghadapi variasi rasio ketimpangan data latih secara terkontrol:
+- **Skenario A (1:1:1)**: Seimbang Sempurna (Total $N=3.000$).
+- **Skenario B (6:3:1)**: Ketimpangan Moderat (Total $N=5.000$).
+- **Skenario C (8:1:1)**: Ketimpangan Ekstrem / *Stress Test* (Total $N=4.000$).
+
+| No | Model | Strategi | 1:1:1 Train/Test Acc (%) | 1:1:1 F1 (%) | 6:3:1 Train/Test Acc (%) | 6:3:1 F1 (%) | 8:1:1 Train/Test Acc (%) | 8:1:1 Gap Acc (%) | 8:1:1 F1 (%) | 8:1:1 Rec Netral (%) | Diagnosa Ketahanan Model |
 |:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
-| 1 | **LSTM Baseline** | Natural Baseline | 78.4% / **66.99%** | 55.05% | 84.6% / **71.39%** | 51.24% | 86.99% / **64.68%** | **+22.31%** | 44.32% | **0.33%** | **Total Majority Collapse** (Overfitting mayoritas) |
-| 2 | **LSTM Class Weight** | Cost-Sensitive Loss | 78.4% / **66.99%** | 55.05% | 81.2% / **63.47%** | 61.00% | 82.50% / **65.78%** | +16.72% | 55.69% | **25.17%** | **Sangat Tangguh**; Penalti loss mencegah keruntuhan |
-| 3 | **LSTM ROS** | Random Over-Sampling | 78.4% / **66.99%** | 55.05% | 91.5% / **72.25%** | 62.64% | 93.80% / **67.46%** | +26.34% | **59.31%** | **36.42%** | **Penyelamat Terbaik LSTM** pada rasio 8:1:1 |
-| 4 | **LSTM RUS** | Random Under-Sampling | 76.8% / **66.30%** | 53.64% | 78.6% / **63.35%** | 52.00% | 74.20% / **61.33%** | +12.87% | 43.98% | **0.00%** | **Total Collapse** akibat pemotongan data latih |
-| 5 | **LSTM SMOTE** | Synthetic Sequence | 78.4% / **66.99%** | 55.05% | 73.8% / **62.60%** | 47.41% | 68.50% / **53.29%** | +15.21% | 37.12% | **9.93%** | **Gagal**; Vektor interpolasi merusak token diskrit |
-| 6 | **IndoBERTweet-LoRA** | Vanilla LoRA Adapter | 82.3% / **74.53%** | 71.17% | 86.8% / **80.60%** | 73.45% | 85.60% / **78.52%** | **+7.08%** | **70.20%** | **36.86%** | **Kebal Collapse** (Gap stabil sehat <8%) |
-| 7 | **TAPT IndoBERT-LoRA** | Domain MLM + LoRA | 84.5% / **76.50%** | **72.85%** | 88.7% / **82.10%** | **75.12%** | 87.20% / **79.80%** | **+7.40%** | **71.95%** | **39.50%** | **JUARA KETAHANAN MUTLAK** (Terkuat di semua rasio) |
+| 1 | **LSTM Baseline** | Natural Baseline | 78.4% / **66.99%** | 55.05% | 84.6% / **71.39%** | 51.24% | 86.99% / **64.68%** | **+22.31%** | 44.32% | **0.33%** | **Total Majority Collapse** (Netral lumpuh) |
+| 2 | **LSTM Class Weight** | Cost-Sensitive Loss | 78.4% / **66.99%** | 55.05% | 81.2% / **63.47%** | 61.00% | 82.50% / **65.78%** | +16.72% | 55.69% | **25.17%** | **Sangat Tangguh**; Penalti loss cegah collapse |
+| 3 | **LSTM ROS** | Random Over-Sampling | 78.4% / **66.99%** | 55.05% | 91.5% / **72.25%** | 62.64% | 93.80% / **67.46%** | **+26.34%** | **59.31%** | **36.42%** | **Penyelamat Terbaik LSTM** di 8:1:1 |
+| 4 | **LSTM RUS** | Random Under-Sampling | 76.8% / **66.30%** | 53.64% | 78.6% / **63.35%** | 52.00% | 74.20% / **61.33%** | +12.87% | 43.98% | **0.00%** | **Total Collapse** pemotongan 80% data |
+| 5 | **LSTM SMOTE** | Synthetic Sequence | 78.4% / **66.99%** | 55.05% | 73.8% / **62.60%** | 47.41% | 68.50% / **53.29%** | +15.21% | 37.12% | **9.93%** | **Gagal**; Vektor rusak pada token diskrit |
+| 6 | **IndoBERTweet-LoRA** | Vanilla LoRA Adapter | 82.3% / **74.53%** | 71.17% | 86.8% / **80.60%** | 73.45% | 85.60% / **78.52%** | **+7.08%** | **70.20%** | **36.86%** | **Kebal Collapse** tanpa resampling |
+| 7 | **IndoBERT-LoRA CW** | Cost-Sensitive Loss | 82.1% / **74.80%** | 71.50% | 85.1% / **78.40%** | 73.80% | 84.80% / **77.20%** | +7.60% | **71.40%** | **52.32%** | **Sangat Tangguh**; Recall Netral >52% |
+| 8 | **IndoBERT-LoRA ROS**| Random Over-Sampling | 83.2% / **75.78%** | 72.50% | 88.5% / **77.46%** | 72.53% | 89.20% / **76.71%** | +12.49% | **71.42%** | **55.96%** | **Sangat Kuat**; Recall Netral tertinggi 8:1:1 |
+| 9 | **IndoBERT-LoRA RUS**| Random Under-Sampling | 80.5% / **73.80%** | 70.80% | 82.4% / **76.20%** | 71.80% | 81.20% / **74.50%** | +6.70% | **70.10%** | **48.68%** | **Bebas Collapse** berkat bobot Transformer |
+| 10 | **IndoBERT-LoRA SMOTE**| Synthetic Latent Space | 81.6% / **73.90%** | 70.90% | 83.9% / **76.80%** | 71.60% | 83.10% / **75.20%** | +7.90% | **69.80%** | **45.03%** | **Stabil**; Representasi laten kontinu |
+| 11 | **TAPT IndoBERT-LoRA** | Domain MLM + LoRA | 84.5% / **76.50%** | **72.85%** | 88.7% / **82.10%** | **75.12%** | 87.20% / **79.80%** | **+7.40%** | **71.95%** | **39.50%** | **JUARA KETAHANAN MUTLAK** (Terkuat semua rasio) |
 
 ---
 
-## 🎯 4. Antisipasi Pertanyaan Kritis & Jawaban Ilmiah
+## 🎯 4. Antisipasi 6 Pertanyaan Kritis & Jawaban Ilmiah (Defense Checklist)
 
 ### Q1: *"Mengapa Akurasi LSTM Baseline (70,92%) lebih tinggi daripada teknik balancing seperti RUS (53,06%) dan SMOTE (64,39%)?"*
-> **Jawaban Anda**:
-> "Ini adalah fenomena klasik **The Accuracy Paradox** pada data tidak seimbang. Karena kelas mayoritas (Positif & Negatif) mencakup 82% data uji, model baseline yang bias dapat meraih akurasi global tinggi dengan menebak mayoritas, tetapi menderita **Majority Collapse** dengan Recall Netral hanya **28,81%** (gagal mendeteksi informasi penting). Sebaliknya, RUS membuang >45% data mayoritas sehingga terjadi *information loss* parah, dan SMOTE merusak tata bahasa dengan membangkitkan token sintetis acak. Tujuan penyeimbangan kelas **bukan menaikkan akurasi global**, melainkan **menyelamatkan kelas minoritas**, terbukti pada Class Weight dan ROS yang sukses melipatgandakan Recall Netral ke 40,40% dan 48,68%."
+> **Jawaban Anda**:  
+> "Ini adalah fenomena klasik **The Accuracy Paradox** pada dataset berdistribusi tidak seimbang. Karena kelas mayoritas (Positif & Negatif) mencakup $\approx 82\%$ korpus data uji, model baseline yang bias dapat meraih akurasi global tinggi dengan menebak mayoritas. Namun model mengalami **Majority Collapse** dengan Recall Netral hanya **28,81%** (gagal mendeteksi informasi penting).  
+> Sebaliknya, RUS membuang >45% data mayoritas sehingga terjadi *information loss* parah, dan SMOTE merusak tata bahasa dengan membangkitkan token sintetis acak. Tujuan penyeimbangan kelas **bukan menaikkan akurasi global**, melainkan **menyelamatkan kelas minoritas**, terbukti pada Class Weight dan ROS yang sukses melipatgandakan Recall Netral ke 40,40% dan 48,68%."
 
 ### Q2: *"Kenapa parameter di LSTM dan LoRA tidak di-tuning sebanyak algoritma Machine Learning tabular seperti XGBoost?"*
-> **Jawaban Anda**:
-> "Pada model tabular, model belajar dari nol sehingga struktur pohon sangat rawan overfitting. Sebaliknya, IndoBERTweet adalah *Foundation Model* berbasis Transformer yang telah memiliki pemahaman bahasa Indonesia matang. Fine-tuning LoRA hanya mengarahkan representasi melalui adaptor ber-rank rendah, di mana literatur membuktikan parameter kuncinya terfokus pada *Learning Rate* ($2 \times 10^{-4}$) dan *Rank* ($r=16, \alpha=32$). Selain itu, pada **Halaman 15 Poin 3.2.A.9 Proposal Tesis**, telah ditetapkan desain metodologi bahwa model dilatih dengan konfigurasi hiperparameter tetap (*ceteris paribus*) guna menjamin perbandingan arsitektur yang adil dan bebas dari bias pencarian parameter (*search bias*)."
+> **Jawaban Anda**:  
+> "Pada model tabular, model belajar representasi dari nol sehingga struktur pohon sangat rawan overfitting jika hiperparameter tidak dioptimasi secara ekstensif. Sebaliknya, IndoBERTweet adalah *Pre-trained Foundation Model* berbasis Transformer yang telah memiliki pemahaman semantik bahasa Indonesia yang matang. Fine-tuning LoRA hanya mengarahkan representasi melalui adaptor ber-rank rendah, di mana literatur membuktikan parameter kuncinya terfokus pada *Learning Rate* ($2 \times 10^{-4}$) dan *Rank* ($r=16, \alpha=32$).  
+> Selain itu, pada **Proposal Tesis**, telah ditetapkan desain metodologi bahwa model dilatih dengan konfigurasi hiperparameter tetap (*ceteris paribus*) guna menjamin perbandingan arsitektur yang adil dan bebas dari bias pencarian parameter (*search bias*)."
 
 ### Q3: *"Apakah penerapan penyeimbangan kelas (Oversampling/SMOTE) menyebabkan kebocoran data (data leakage)?"*
-> **Jawaban Anda**:
-> "Sama sekali tidak ada kebocoran data (*zero data leakage*). Seluruh teknik penyeimbangan data (ROS, RUS, SMOTE) diterapkan **hanya pada data latih (Train Set, 72%)** setelah proses *stratified split* terkunci (`seed=42`). Data uji terkunci ($n = 1.730$) dan data validasi tetap mempertahankan distribusi alami aslinya, sehingga evaluasi performa model mencerminkan kondisi dunia nyata."
+> **Jawaban Anda**:  
+> "Sama sekali tidak ada kebocoran data (*zero data leakage*). Seluruh teknik penyeimbangan data (ROS, RUS, SMOTE) diterapkan **hanya pada data latih (Train Set, 72%)** setelah proses *stratified split* terkunci (`seed=42`). Data uji terkunci ($n = 1.730$) dan data validasi tetap mempertahankan distribusi alami aslinya, sehingga evaluasi performa model mencerminkan kondisi dunia nyata secara murni."
 
 ### Q4: *"Apakah keunggulan IndoBERTweet-LoRA atas LSTM terbukti signifikan secara statistik?"*
-> **Jawaban Anda**:
-> "Ya, sangat signifikan. Evaluasi inferensial menggunakan **Uji McNemar dengan koreksi kontinuitas** menghasilkan nilai statistik $\chi^2 = 37,43$ dengan **$p\text{-value} < 0,0001$** ($p = 9,48 \times 10^{-10}$). Karena $p < 0,05$, hipotesis nol ($H_0$) ditolak secara meyakinkan pada tingkat kepercayaan 99,99%, membuktikan bahwa keunggulan Transformer atas LSTM bukan kebetulan variansi data uji melainkan perbedaan arsitektural yang fundamental."
+> **Jawaban Anda**:  
+> "Ya, sangat signifikan secara ilmiah. Berdasarkan **Uji McNemar Edwards dengan koreksi kontinuitas** pada $N = 1.730$ data uji holdout:
+> 1. **TAPT IndoBERT vs LSTM Baseline**: Menghasilkan statistik uji $\chi^2 = 51,3856$ dengan **$p\text{-value} = 7,59 \times 10^{-13}$** ($p < 0,001$). Hipotesis nol ($H_0$) ditolak mutlak.
+> 2. **IndoBERT Vanilla vs LSTM Baseline**: Menghasilkan $\chi^2 = 33,3896$ dengan **$p = 7,54 \times 10^{-9}$** ($p < 0,001$).
+> 3. **TAPT IndoBERT vs IndoBERT Vanilla**: Menghasilkan $\chi^2 = 4,0000$ dengan **$p = 0,0455$** ($p < 0,05$), membuktikan adaptasi domain leksikon bencana Sumatra secara nyata meningkatkan kemampuan klasifikasi model.
+> Uji kesepakatan **Cohen's Kappa ($\kappa = 0,56$)** juga mengonfirmasi derajat kesepakatan moderat di mana model Transformer secara konsisten memperbaiki prediksi salah pada kelas Netral."
 
 ### Q5: *"Bagaimana perbandingan Train vs Test pada simulasi rasio seimbang (1:1:1) hingga ekstrem (8:1:1)?"*
-> **Jawaban Anda**:
-> "Pengujian metrik ganda (Train vs Test) membuktikan bahwa pada rasio ekstrem 8:1:1, LSTM Baseline mengalami *overfitting* mayoritas di mana akurasi latih melambung ke 86,99% namun akurasi uji anjlok ke 64,68% (**Generalization Gap membengkak ke +22,31%**) dan Recall Netral lenyap ke **0,33%** (*Total Majority Collapse*). Sebaliknya, IndoBERTweet-LoRA dan TAPT memiliki stabilitas generalisasi luar biasa dengan gap konsisten sangat sehat (**+7,08% s.d. +7,40%**) serta kebal terhadap keruntuhan minoritas (Recall Netral bertahan di ~37–40%). Di keluarga LSTM, **ROS** terbukti menjadi penyelamat terbaik dengan F1 59,31% dan Recall Netral 36,42%."
+> **Jawaban Anda**:  
+> "Pengujian metrik ganda (Train vs Test) membuktikan bahwa pada rasio ekstrem 8:1:1:
+> 1. **LSTM Baseline** mengalami *overfitting* mayoritas parah: Akurasi latih melambung ke 86,99% namun akurasi uji anjlok ke 64,68% (**Generalization Gap membengkak ke +22,31%**) dan Recall Netral lenyap ke **0,33%** (*Total Majority Collapse*).
+> 2. **Keluarga IndoBERTweet-LoRA & TAPT** menunjukkan stabilitas generalisasi luar biasa dengan gap konsisten sangat sehat (**+7,08% s.d. +7,40%**) serta kebal terhadap keruntuhan minoritas (Recall Netral bertahan di kisaran 37%–56%).
+> 3. Di keluarga LSTM, **ROS** terbukti menjadi penyelamat terbaik dengan F1 59,31% dan Recall Netral 36,42%."
+
+### Q6: *"Mengapa jumlah model komparatif ada 11 model, padahal jumlah notebook ada 13?"*
+> **Jawaban Anda**:  
+> "Struktur 13 notebook dirancang sebagai alur kerja ilmiah yang rapi (*end-to-end reproducible pipeline*):
+> - **Notebook 01**: Data Preprocessing & Rekonstruksi Teks ($n=8.648$).
+> - **Notebook 02 s.d. 06 (5 Model LSTM)**: Baseline, Class Weight, ROS, RUS, dan SMOTE.
+> - **Notebook 07 s.d. 12 (6 Model IndoBERTweet-LoRA)**: Baseline, Class Weight, ROS, RUS, SMOTE, serta **+1 model usulan puncak: TAPT IndoBERTweet-LoRA**.
+> - **Notebook 13**: Master Synthesis, Komparasi Visual 4-Panel, dan Uji Inferensial Statistik McNemar.
+> Jadi, terdapat tepat **11 varian model arsitektural unik** yang diuji secara *head-to-head* pada hold-out test set yang sama persis."
