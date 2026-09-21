@@ -1,0 +1,18 @@
+{
+    "m08_tapt_indobert_lora": {
+        "No": 7,
+        "Model": "TAPT IndoBERT-LoRA",
+        "Strategi Balancing": "Domain Adaptation (MLM)",
+        "Arsitektur / Backbone": "indobertweet + TAPT (3 ep)",
+        "Hiperparameter": "MLM lr: 5e-5, FT lr: 2e-4",
+        "Train Accuracy (%)": 87.6,
+        "Train Macro F1 (%)": 84.44,
+        "Test Accuracy (%)": 81.5,
+        "Macro Precision (%)": 78.11,
+        "Macro Recall (%)": 75.29,
+        "Macro F1 (%)": 76.37,
+        "Generalization Gap Acc (%)": 6.1,
+        "Generalization Gap F1 (%)": 8.06,
+        "Recall Netral (%)": 54.3
+    }
+}
