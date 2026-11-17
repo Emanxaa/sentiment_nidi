@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Catatan Arsip Fase Sebelumnya**: Dokumen ini merekam pipeline Task 01–08 dari fase eksperimen awal (BiLSTM/SVM/Calibration). Untuk pipeline final **13 Notebook / 11 Model Komparatif / Uji McNemar Lengkap 55 Pasang ($\binom{11}{2}$)**, gunakan [`SUMMARY_MODEL.md`](../SUMMARY_MODEL.md) dan [`script_thesis/PANDUAN_NAVIGASI_DAN_RUN.md`](../script_thesis/PANDUAN_NAVIGASI_DAN_RUN.md).
+
 # Dokumentasi Pipeline & Alur Data (Task 01 — Task 08)
 **Thesis Project: Analisis Sentimen Kebencanaan Banjir Menggunakan Model LSTM, BiLSTM, dan IndoBERTweet-LoRA**
 

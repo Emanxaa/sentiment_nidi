@@ -80,7 +80,7 @@ Tegaskan kepada dosen pembimbing/penguji bahwa repositori telah ditata secara be
 | 7 | **08. IndoBERT-LoRA CW**| Cost-Sensitive Loss | 85.20% | **76.30%** | +8.90% | **73.10%** | **69.21%** | Recall Netral tertinggi kedua riset |
 | 8 | **09. IndoBERT-LoRA ROS**| Random Over-Sampling | 89.45% | **77.57%** | +11.88% | **73.93%** | 64.57% | Duplikasi teks memperkuat atensi minoritas |
 | 9 | **10. IndoBERT-LoRA RUS**| Random Under-Sampling | 80.12% | **75.78%** | +4.34% | **72.67%** | **69.54%** | Tahan information loss berkat bobot pra-latih |
-| 10 | **11. IndoBERT-LoRA SMOTE**| Synthetic Latent Space | 82.50% | **74.86%** | +7.64% | **71.35%** | 58.28% | Ruang kontinu 768-d jauh lebih stabil |
+| 10 | **11. IndoBERT-LoRA SMOTE**| Synthetic Latent Space | 82.50% | **73.82%** | +8.68% | **69.79%** | 58.28% | Ruang kontinu 768-d jauh lebih stabil |
 | 11 | **12. TAPT IndoBERT-LoRA**| MLM Domain (3 ep) + LoRA | 86.40% | **80.06%** | +6.34% | **74.61%** | 52.65% | **JUARA TERBAIK MUTLAK RISET (>80% Acc)** |
 
 ---
@@ -126,11 +126,11 @@ Pengujian ketahanan model ketika menghadapi variasi rasio ketimpangan data latih
 
 ### Q4: *"Apakah keunggulan IndoBERTweet-LoRA atas LSTM terbukti signifikan secara statistik?"*
 > **Jawaban Anda**:  
-> "Ya, sangat signifikan secara ilmiah. Berdasarkan **Uji McNemar Edwards dengan koreksi kontinuitas** pada $N = 1.730$ data uji holdout:
+> "Ya, sangat signifikan secara ilmiah. Berdasarkan **Uji McNemar Edwards dengan koreksi kontinuitas** untuk seluruh **$\binom{11}{2} = 55$ pasangan model** pada $N = 1.730$ data uji holdout (**47/55 pasangan signifikan** pada $\alpha = 0,05$):
 > 1. **TAPT IndoBERT vs LSTM Baseline**: Menghasilkan statistik uji $\chi^2 = 51,3856$ dengan **$p\text{-value} = 7,59 \times 10^{-13}$** ($p < 0,001$). Hipotesis nol ($H_0$) ditolak mutlak.
-> 2. **IndoBERT Vanilla vs LSTM Baseline**: Menghasilkan $\chi^2 = 33,3896$ dengan **$p = 7,54 \times 10^{-9}$** ($p < 0,001$).
-> 3. **TAPT IndoBERT vs IndoBERT Vanilla**: Menghasilkan $\chi^2 = 4,0000$ dengan **$p = 0,0455$** ($p < 0,05$), membuktikan adaptasi domain leksikon bencana Sumatra secara nyata meningkatkan kemampuan klasifikasi model.
-> Uji kesepakatan **Cohen's Kappa ($\kappa = 0,56$)** juga mengonfirmasi derajat kesepakatan moderat di mana model Transformer secara konsisten memperbaiki prediksi salah pada kelas Netral."
+> 2. **IndoBERT Vanilla vs LSTM Baseline**: Menghasilkan $\chi^2 = 23,6808$ dengan **$p = 1,14 \times 10^{-6}$** ($p < 0,001$).
+> 3. **TAPT IndoBERT vs IndoBERT Vanilla**: Menghasilkan $\chi^2 = 8,1667$ dengan **$p = 0,0043$** ($p < 0,01$), membuktikan adaptasi domain leksikon bencana Sumatra secara nyata meningkatkan kemampuan klasifikasi model (dan TAPT signifikan mengalahkan seluruh 10 model pembanding lainnya).
+> Uji kesepakatan **Cohen's Kappa ($\kappa = 0,5644$)** untuk TAPT vs LSTM Baseline mengonfirmasi derajat kesepakatan moderat di antara label prediksi **3-kelas** kedua model (`cohen_kappa_score(y_pred_A, y_pred_B)`, bukan matriks biner $2\times2$ benar/salah). Catatan audit hitung manual: pada 5 varian LSTM, uji McNemar memakai arsip prediksi `pred_emp_lstm_*_s42.csv` (`36109af`) demi stabilitas hasil uji pra-perluasan."
 
 ### Q5: *"Bagaimana perbandingan Train vs Test pada simulasi rasio seimbang (1:1:1) hingga ekstrem (8:1:1)?"*
 > **Jawaban Anda**:  

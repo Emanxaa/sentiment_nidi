@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Catatan Arsip Fase Sebelumnya**: Dokumen ini merekam inventaris fase awal (2 September 2026: BiLSTM & `05_evaluasi_komparasi_dan_signifikansi.ipynb`). Untuk panduan & hasil final terkini **13 Notebook / 11 Model Komparatif / Uji McNemar Lengkap 55 Pasang ($\binom{11}{2}$)**, gunakan [`PANDUAN_REPRODUKSI_LENGKAP.md`](../PANDUAN_REPRODUKSI_LENGKAP.md), [`SUMMARY_MODEL.md`](../SUMMARY_MODEL.md), dan [`script_thesis/draft_thesis/BAB_3_METODOLOGI_PENELITIAN.md`](../script_thesis/draft_thesis/BAB_3_METODOLOGI_PENELITIAN.md).
+
 # METODOLOGI PENELITIAN DAN PANDUAN REPRODUKSIBILITAS LENGKAP
 ## Analisis Sentimen Bencana Banjir: LSTM, BiLSTM, dan IndoBERTweet-LoRA
 

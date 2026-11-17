@@ -8,5 +8,5 @@ No,Model,Strategi Balancing,Arsitektur / Backbone,Hiperparameter,Train Accuracy 
 7,IndoBERTweet-LoRA CW,Class Weight (Cost-Sensitive),indolem/indobertweet-base,"r: 8, a: 16, lr: 2e-4, ep: 5",85.2,81.1,76.3,72.35,75.03,73.1,8.9,8.0,69.21
 8,IndoBERTweet-LoRA ROS,Random Over-Sampling (ROS),indolem/indobertweet-base,"r: 8, a: 16, lr: 2e-4, ep: 5",89.45,86.2,77.57,73.06,75.22,73.93,11.88,12.27,64.57
 9,IndoBERTweet-LoRA RUS,Random Under-Sampling (RUS),indolem/indobertweet-base,"r: 8, a: 16, lr: 2e-4, ep: 5",80.12,76.5,75.78,71.74,74.72,72.67,4.34,3.83,69.54
-10,IndoBERTweet-LoRA SMOTE,SMOTE (Sentence Latent Space),indolem/indobertweet-base,"r: 8, a: 16, lr: 2e-4, ep: 5",82.5,78.4,74.86,70.82,72.95,71.35,7.64,7.05,58.28
+10,IndoBERTweet-LoRA SMOTE,SMOTE (Sentence Latent Space),indolem/indobertweet-base,"r: 8, a: 16, lr: 2e-4, ep: 5",82.5,78.4,73.82,69.1,70.97,69.79,8.68,8.61,58.28
 11,TAPT IndoBERT-LoRA,Domain Adaptation (MLM) + LoRA,indobertweet + TAPT (3 ep),"MLM lr: 5e-5, FT lr: 2e-4",86.4,82.5,80.06,75.83,73.83,74.61,6.34,7.89,52.65

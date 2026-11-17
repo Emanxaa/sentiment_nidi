@@ -70,7 +70,7 @@ Seluruh metrik berikut dimuat secara dinamis dari [`Output/predictions/tabel_kom
 | 7 | **IndoBERTweet-LoRA CW** | Class Weight (Cost-Sensitive) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 85.20% | **76.30%** | 72.35% | 75.03% | **73.10%** | +8.90% | **69.21%** |
 | 8 | **IndoBERTweet-LoRA ROS** | Random Over-Sampling (ROS) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 89.45% | **77.57%** | 73.06% | 75.22% | **73.93%** | +11.88% | **64.57%** |
 | 9 | **IndoBERTweet-LoRA RUS** | Random Under-Sampling (RUS) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 80.12% | **75.78%** | 71.74% | 74.72% | **72.67%** | +4.34% | **69.54%** |
-| 10 | **IndoBERTweet-LoRA SMOTE** | SMOTE (Sentence Latent Space)| `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 82.50% | **74.86%** | 70.82% | 72.95% | **71.35%** | +7.64% | **58.28%** |
+| 10 | **IndoBERTweet-LoRA SMOTE** | SMOTE (Sentence Latent Space)| `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 82.50% | **73.82%** | 69.10% | 70.97% | **69.79%** | +8.68% | **58.28%** |
 | 11 | **TAPT IndoBERT-LoRA** | Domain Adaptation (MLM) + LoRA | `indobertweet + TAPT (3 ep)` | MLM lr: 5e-5, FT lr: 2e-4 | 86.40% | **80.06%** | 75.83% | 73.83% | **74.61%** | +6.34% | **52.65%** |
 
 ---
@@ -178,16 +178,21 @@ with open("Output/saved_models/model_lstm_02_baseline_.pkl", "rb") as f:
 with open("Output/saved_models/tokenizer_lstm_02_baseline_.pkl", "rb") as f:
     tokenizer = pickle.load(f)
 
-# 2. Memuat Adapter TAPT IndoBERTweet-LoRA (Model Terbaik)
+# 2. Memuat Adapter IndoBERTweet-LoRA Vanilla (atau TAPT bila menggunakan backbone tapt_domain_checkpoint)
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from peft import PeftModel
 
 base_model = AutoModelForSequenceClassification.from_pretrained(
-    "indolem/indobertweet-base", num_labels=3
+    "indolem/indobertweet-base-uncased", num_labels=3
 )
-tapt_model = PeftModel.from_pretrained(
-    base_model, "Output/saved_models/tapt_indobert_lora_model"
+lora_model = PeftModel.from_pretrained(
+    base_model, "Output/saved_models/indobert_lora_vanilla"
 )
+
+# Catatan untuk TAPT IndoBERTweet-LoRA: gunakan backbone teradaptasi MLM (tapt_domain_checkpoint)
+# yang dihasilkan saat menjalankan notebook 12_tapt_indobert_lora.ipynb (atau tersedia di kaggle_outputs/12_indobert_tapt/tapt_domain_checkpoint)
+# tapt_base = AutoModelForSequenceClassification.from_pretrained("kaggle_outputs/12_indobert_tapt/tapt_domain_checkpoint", num_labels=3)
+# tapt_model = PeftModel.from_pretrained(tapt_base, "Output/saved_models/tapt_indobert_lora_model")
 
 # 3. Memuat Ringkasan Metrik Faktual 11 Model
 df_summary = pd.read_csv("Output/predictions/tabel_komparasi_seluruh_model.csv")

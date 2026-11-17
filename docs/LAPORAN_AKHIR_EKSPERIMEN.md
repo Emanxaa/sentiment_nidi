@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Catatan Arsip Fase Sebelumnya**: Dokumen ini merekam hasil fase eksperimen awal (1 September 2026: baseline label-corrected & threshold calibration). Untuk hasil final terkini **13 Notebook / 11 Model Komparatif / Uji McNemar Lengkap 55 Pasang ($\binom{11}{2}$)**, gunakan [`SUMMARY_MODEL.md`](../SUMMARY_MODEL.md) dan [`script_thesis/draft_thesis/BAB_4_HASIL_DAN_PEMBAHASAN.md`](../script_thesis/draft_thesis/BAB_4_HASIL_DAN_PEMBAHASAN.md).
+
 # LAPORAN AKHIR HASIL PENELITIAN DAN EKSPERIMEN
 **Analisis Sentimen Tweet Bencana Banjir Menggunakan Model IndoBERTweet-LoRA dan Kalibrasi Ambang Batas**
 

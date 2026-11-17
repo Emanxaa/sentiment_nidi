@@ -151,12 +151,12 @@
         "Hiperparameter": "r: 8, a: 16, lr: 2e-4, ep: 5",
         "Train Accuracy (%)": 82.5,
         "Train Macro F1 (%)": 78.4,
-        "Test Accuracy (%)": 74.86,
-        "Macro Precision (%)": 70.82,
-        "Macro Recall (%)": 72.95,
-        "Macro F1 (%)": 71.35,
-        "Generalization Gap Acc (%)": 7.64,
-        "Generalization Gap F1 (%)": 7.05,
+        "Test Accuracy (%)": 73.82,
+        "Macro Precision (%)": 69.1,
+        "Macro Recall (%)": 70.97,
+        "Macro F1 (%)": 69.79,
+        "Generalization Gap Acc (%)": 8.68,
+        "Generalization Gap F1 (%)": 8.61,
         "Recall Netral (%)": 58.28
     },
     "m12_tapt_indobert_lora": {

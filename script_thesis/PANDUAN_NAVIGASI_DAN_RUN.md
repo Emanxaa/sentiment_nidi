@@ -11,7 +11,7 @@ Gunakan tabel direktori ini untuk langsung menemukan apa yang Anda butuhkan tanp
 
 | Kebutuhan Anda | File / Folder yang Harus Dibuka | Deskripsi Singkat |
 | :--- | :--- | :--- |
-| **Melihat Hasil Final Tesis & Pemenang Model** | [`SUMMARY_MODEL.md`](SUMMARY_MODEL.md) atau [`13_summary_model.ipynb`](13_summary_model.ipynb) | Tabel master metrik lengkap, visualisasi komparasi 4-panel empiris, 3-panel simulasi, uji McNemar ($p<0.001$), dan Cohen's Kappa. |
+| **Melihat Hasil Final Tesis & Pemenang Model** | [`SUMMARY_MODEL.md`](SUMMARY_MODEL.md) atau [`13_summary_model.ipynb`](13_summary_model.ipynb) | Tabel master metrik 11 model, visualisasi komparasi 4-panel empiris, 3-panel simulasi, uji McNemar lengkap 55 pasang ($\binom{11}{2}$, 47/55 signifikan), dan Cohen's Kappa. |
 | **Melihat Penjelasan Detail Bab IV (Hasil & Pembahasan)** | [`draft_thesis/BAB_4_HASIL_DAN_PEMBAHASAN.md`](draft_thesis/BAB_4_HASIL_DAN_PEMBAHASAN.md) | Draf lengkap Bab IV siap salin ke Word, memuat Tabel 4.1 s.d. 4.3, analisis *Accuracy Paradox*, *Majority Collapse*, dan kegagalan SMOTE/RUS. |
 | **Melihat Rumus Matematis & Metodologi Bab III** | [`draft_thesis/BAB_3_METODOLOGI_PENELITIAN.md`](draft_thesis/BAB_3_METODOLOGI_PENELITIAN.md) | Formulasi matematika sel LSTM, Class Weight, SMOTE, LoRA ($W = W_0 + \frac{\alpha}{r}BA$), TAPT MLM, dan partisi 72:8:20 bebas leakage. |
 | **Memahami Pembersihan Data & Beda Data v1 vs v2** | [`data/README.md`](data/README.md) & [`01_data_processing.ipynb`](01_data_processing.ipynb) | Penjelasan pipeline Data-Centric AI (LLM completion, regex cleaning, slang normalization 4.334 leksikon) $\rightarrow$ `data_clean_final.csv`. |
@@ -196,7 +196,7 @@ Setiap varian LSTM dieksplorasi secara sistematis melalui *Grid Search Validatio
 | 7 | **IndoBERTweet-LoRA CW** | Class Weight (Cost-Sensitive) | 85.20% | **76.30%** | **73.10%** | +8.90% | **69.21%** |
 | 8 | **IndoBERTweet-LoRA ROS** | Random Over-Sampling | 89.45% | **77.57%** | **73.93%** | +11.88% | **64.57%** |
 | 9 | **IndoBERTweet-LoRA RUS** | Random Under-Sampling | 80.12% | **75.78%** | **72.67%** | +4.34% | **69.54%** |
-| 10 | **IndoBERTweet-LoRA SMOTE**| Synthetic Latent Space | 82.50% | **74.86%** | **71.35%** | +7.64% | **58.28%** |
+| 10 | **IndoBERTweet-LoRA SMOTE**| Synthetic Latent Space | 82.50% | **73.82%** | **69.79%** | +8.68% | **58.28%** |
 | 11 | **TAPT IndoBERT-LoRA** | Domain MLM + LoRA | 86.40% | **80.06%** | **74.61%** | +6.34% | **52.65%** |
 
 ### B. Evaluasi Ganda Lintas 3 Skenario Simulasi Ketimpangan (Train vs Test)

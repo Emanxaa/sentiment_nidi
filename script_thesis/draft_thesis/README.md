@@ -18,7 +18,7 @@ Banyak peneliti atau mahasiswa menghadapi kendala saat harus menerjemahkan angka
 | Nama Berkas | Fungsi Utama & Isi Dokumen | Rujukan Sumber Kode |
 | :--- | :--- | :--- |
 | **`BAB_3_METODOLOGI_PENELITIAN.md`** | **Draf Lengkap Bab III Tesis**: Memuat diagram alir data-centric, formulasi matematis (*LSTM cell equations, Class Weight loss penalty, SMOTE linear interpolation, LoRA low-rank decomposition, TAPT Masked Language Modeling*), skema partisi stratified 72:8:20 (Seed=42), serta protokol evaluasi ganda Train vs Test. | [`01_data_processing.ipynb`](../01_data_processing.ipynb) |
-| **`BAB_4_HASIL_DAN_PEMBAHASAN.md`** | **Draf Lengkap Bab IV Tesis**: Memuat pembahasan hasil eksperimen komprehensif: <br>• **Tabel 4.1**: Ringkasan Hasil Empiris ($n=8.650$, Test Set $n=1.730$).<br>• **Tabel 4.2**: Matriks Evaluasi Lengkap (Precision, Recall, F1 per kelas).<br>• **Tabel 4.3**: Evaluasi Ganda Ketahanan 3 Skenario Simulasi (1:1:1, 6:3:1, 8:1:1).<br>• **Pembahasan Saintifik**: *The Accuracy Paradox*, *Majority Collapse*, kegagalan RUS akibat *Vocabulary Loss*, rusaknya token diskrit pada SMOTE, stabilitas generalisasi LoRA, dan adaptasi domain TAPT. | [`02`](../02_lstm_imbalance.ipynb) s.d. [`08`](../08_tapt_indobert_lora.ipynb), [`09_summary_model.ipynb`](../09_summary_model.ipynb) |
+| **`BAB_4_HASIL_DAN_PEMBAHASAN.md`** | **Draf Lengkap Bab IV Tesis**: Memuat pembahasan hasil eksperimen komprehensif: <br>• **Tabel 4.1**: Distribusi Kelas Sentimen ($n=8.648$).<br>• **Tabel 4.2**: Komparasi Performa Lengkap 11 Model ($n=1.730$).<br>• **Tabel 4.3**: Evaluasi Ganda Ketahanan 3 Skenario Simulasi (1:1:1, 6:3:1, 8:1:1).<br>• **Tabel 4.4**: Uji Signifikansi Statistik McNemar Lengkap $\binom{11}{2} = 55$ Pasang & Cohen's Kappa.<br>• **Pembahasan Saintifik**: *The Accuracy Paradox*, *Majority Collapse*, kegagalan RUS akibat *Vocabulary Loss*, rusaknya token diskrit pada SMOTE, stabilitas generalisasi LoRA, dan adaptasi domain TAPT. | [`02`](../02_lstm_imbalance.ipynb) s.d. [`12`](../12_tapt_indobert_lora.ipynb), [`13_summary_model.ipynb`](../13_summary_model.ipynb) |
 | **`PANDUAN_PENYUSUNAN_WORD.md`** | **Panduan Praktis Konversi ke MS Word**: Langkah-demi-langkah menyalin berkas Markdown ke Microsoft Word / Google Docs tanpa merusak tata letak tabel atau rumus matematika. | Panduan Operasional Penulisan |
 | **`BAB_4_HASIL_DAN_PEMBAHASAN.html`** | Berkas tampilan web HTML hasil render Bab IV yang dapat dibuka langsung di Google Chrome atau browser lainnya untuk membaca naskah secara nyaman. | Tampilan Pratinjau Cepat |
 
@@ -30,9 +30,10 @@ Agar Anda dan penguji dapat menelusuri keaslian data (*audit trail* 100% transpa
 
 | Tabel di Naskah Tesis | Nama Tabel di Bab IV | Notebook Rujukan Utama | Berkas CSV Sumber |
 | :---: | :--- | :--- | :--- |
-| **Tabel 4.1** | Hasil Evaluasi Model pada Data Alami (Empiris) | [`09_summary_model.ipynb`](../09_summary_model.ipynb) | `outputs/metrics/master_model_comparison_empiris.csv` |
-| **Tabel 4.2** | Matriks Evaluasi Lengkap Presisi, Recall, F1 | [`02`](../02_lstm_imbalance.ipynb) s.d. [`08`](../08_tapt_indobert_lora.ipynb) | `outputs/metrics/tabel_komparasi_seluruh_model.csv` |
-| **Tabel 4.3** | Ketahanan Model pada 3 Skenario Simulasi (Train vs Test) | [`09_summary_model.ipynb`](../09_summary_model.ipynb) | `outputs/metrics/tabel_crosscheck_simulasi.csv` |
+| **Tabel 4.1** | Distribusi Frekuensi Sentimen Korpus Data Tweet Banjir | [`01_data_processing.ipynb`](../01_data_processing.ipynb) | `outputs/metrics/distribusi_kelas.csv` |
+| **Tabel 4.2** | Komparasi Performa Lengkap 11 Model (Train vs Test) | [`02`](../02_lstm_imbalance.ipynb) s.d. [`12`](../12_tapt_indobert_lora.ipynb) | `outputs/metrics/tabel_komparasi_seluruh_model.csv` |
+| **Tabel 4.3** | Ketahanan Model pada 3 Skenario Simulasi (Train vs Test) | [`13_summary_model.ipynb`](../13_summary_model.ipynb) | `outputs/metrics/tabel_crosscheck_simulasi.csv` |
+| **Tabel 4.4** | Uji McNemar Lengkap 55 Pasang ($\binom{11}{2}$) & Cohen's Kappa | [`13_summary_model.ipynb`](../13_summary_model.ipynb) | `outputs/metrics/tabel_uji_mcnemar.csv` |
 
 ---
 

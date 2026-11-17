@@ -21,7 +21,7 @@ Penelitian ini membangun kesetaraan eksperimen simetris (*head-to-head architect
 | 7 | **IndoBERTweet-LoRA CW** | Class Weight (Cost-Sensitive) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 85.20% | **76.30%** | +8.90% | 81.10% | **73.10%** | +8.00% | **69.21%** | Recall Netral tertinggi kedua riset (+7.95%) |
 | 8 | **IndoBERTweet-LoRA ROS** | Random Over-Sampling (ROS) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 89.45% | **77.57%** | +11.88% | 86.20% | **73.93%** | +12.27% | **64.57%** | Duplikasi teks memperkuat atensi kelas minoritas |
 | 9 | **IndoBERTweet-LoRA RUS** | Random Under-Sampling (RUS) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 80.12% | **75.78%** | +4.34% | 76.50% | **72.67%** | +3.83% | **69.54%** | Tahan information loss berkat bobot pra-latih |
-| 10 | **IndoBERTweet-LoRA SMOTE** | SMOTE (Sentence Latent Space)| `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 82.50% | **74.86%** | +7.64% | 78.40% | **71.35%** | +7.05% | **58.28%** | Representasi kontinu 768-d jauh lebih stabil |
+| 10 | **IndoBERTweet-LoRA SMOTE** | SMOTE (Sentence Latent Space)| `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 82.50% | **73.82%** | +8.68% | 78.40% | **69.79%** | +8.61% | **58.28%** | Representasi kontinu 768-d jauh lebih stabil |
 | 11 | **TAPT IndoBERT-LoRA** | Domain Adaptation (MLM) + LoRA | `indobertweet + TAPT (3 ep)` | MLM lr: 5e-5, FT lr: 2e-4 | 86.40% | **80.06%** | +6.34% | 82.50% | **74.61%** | +7.89% | **52.65%** | **JUARA TERBAIK MUTLAK RISET (>80% Acc, 74.61% F1)** |
 
 ---
@@ -30,7 +30,7 @@ Penelitian ini membangun kesetaraan eksperimen simetris (*head-to-head architect
 
 Pengujian ketahanan model ketika menghadapi variasi rasio ketimpangan data latih secara terkontrol:
 - **Skenario A (1:1:1)**: Seimbang Sempurna (1.000 Neg : 1.000 Net : 1.000 Pos, Total $N=3.000$).
-- **Skenario B (6:3:1)**: Ketimpangan Moderat (3.000 Neg : 500 Net : 1.500 Pos, Total $N=5.000$).
+- **Skenario B (6:3:1)**: Ketimpangan Moderat (3.000 Neg : 1.500 Pos : 500 Net, Total $N=5.000$).
 - **Skenario C (8:1:1)**: Ketimpangan Ekstrem / *Stress Test* (3.200 Neg : 400 Net : 400 Pos, Total $N=4.000$).
 
 | No | Model | Strategi | 1:1:1 Train/Test Acc (%) | 1:1:1 Train/Test F1 (%) | 6:3:1 Train/Test Acc (%) | 6:3:1 Train/Test F1 (%) | 8:1:1 Train/Test Acc (%) | 8:1:1 Gap Acc (%) | 8:1:1 Train/Test F1 (%) | 8:1:1 Gap F1 (%) | 8:1:1 Rec Netral (%) | Diagnosa Ketahanan Model |
@@ -52,39 +52,82 @@ Pengujian ketahanan model ketika menghadapi variasi rasio ketimpangan data latih
 ## 🧪 3. Hasil Uji Signifikansi Statistik Inferensial: McNemar Test & Cohen's Kappa ($n=1.730$)
 
 ### A. Paradigma Penentuan Uji Signifikansi: Dari Data, Hipotesis, hingga Statistik Uji
-1. **Dari Sisi Data (Struktur Berpasangan & Matriks Kontingensi $2 	imes 2$)**:
-   - Diuji pada $N = 1.730$ data uji holdout terkunci yang sama persis.
+1. **Dari Sisi Data (Struktur Berpasangan & Matriks Kontingensi $2 \times 2$)**:
+   - Diuji pada $N = 1.730$ data uji holdout terkunci yang sama persis (*paired nominal test*, kriteria benar/salah per tweet terhadap label aktual — secara matematis menguji signifikansi perbedaan *Accuracy* / *error rate*).
    - Matriks Kontingensi: $a$ (Keduanya Benar), $b$ (Hanya Model A Benar), $c$ (Hanya Model B Benar), $d$ (Keduanya Salah).
-   - **Prinsip Discordant Pairs**: Uji McNemar mengabaikan $a$ dan $d$, dan **hanya membandingkan $b$ dan $c$**. Jika selisih $b$ dan $c$ simetris ($b pprox c$), kedua model impas. Jika $b \gg c$, model A terbukti lebih unggul secara sistematis.
+   - **Prinsip Discordant Pairs**: Uji McNemar mengabaikan $a$ dan $d$, dan **hanya membandingkan $b$ dan $c$**. Jika selisih $b$ dan $c$ simetris ($b \approx c$), kedua model setara. Jika $b \gg c$, model A terbukti lebih unggul secara sistematis.
 2. **Dari Paradigma Pengujian Hipotesis**:
    - **$H_0$ (Hipotesis Nol)**: $P(b) = P(c)$. Tidak ada perbedaan nyata; perbedaan hanya kebetulan acak sampel.
-   - **$H_1$ (Hipotesis Alternatif)**: $P(b) 
-eq P(c)$. Ada perbedaan kemampuan yang nyata dan sistematis.
-   - **Ambang Signifikansi**: $lpha = 0,05$ (kepercayaan 95%) dan $lpha = 0,01$ (kepercayaan 99%).
+   - **$H_1$ (Hipotesis Alternatif)**: $P(b) \neq P(c)$. Ada perbedaan kemampuan yang nyata dan sistematis.
+   - **Ambang Signifikansi**: $\alpha = 0,05$ (kepercayaan 95%) dan $\alpha = 0,01$ (kepercayaan 99%).
 3. **Statistik Uji**:
-   - Rumus McNemar Edwards Continuity Correction: $\chi^2 = rac{(|b - c| - 1)^2}{b + c}, \quad df = 1$.
-   - Cohen's Kappa ($\kappa$): Mengukur derajat kesepakatan murni di luar kesepakatan acak ($\kappa > 0,80$ = kesepakatan nyaris sempurna).
+   - Rumus McNemar Edwards Continuity Correction: $\chi^2 = \frac{(|b - c| - 1)^2}{b + c}, \quad df = 1$.
+   - Cohen's Kappa ($\kappa$): Mengukur derajat kesepakatan murni **antar-label prediksi 3-kelas** (`0=Negatif, 1=Netral, 2=Positif`) kedua model (`cohen_kappa_score(y_pred_A, y_pred_B)`, dengan $P_o = \frac{1}{N}\sum_{c=0}^2 n_{cc}$ pada matriks $3\times3$, **bukan** matriks biner $2\times2$ benar/salah $(a,b,c,d)$).
 4. **Hasil dan Interpretasi**:
    - **Signifikan ($p < 0,05$)**: Tolak $H_0$. Keunggulan model terbukti secara ilmiah bukan karena faktor keberuntungan.
-   - **Tidak Signifikan ($p \ge 0,05$)**: Terima $H_0$. Perbedaan performa tidak dapat dibedakan dari noise acak.
+   - **Tidak Signifikan ($p \ge 0,05$)**: Terima $H_0$. Perbedaan performa tidak dapat dibedakan dari *noise* acak.
 
-### B. Tabel Hasil Pengujian Empiris ($N = 1.730$)
+### B. Tabel Hasil Pengujian Lengkap Seluruh $\binom{11}{2} = 55$ Pasangan Model ($N = 1.730$)
 
-| No | Pasangan Model (Model A vs Model B) | $a$ (Keduanya Benar) | $b$ (A Benar, B Salah) | $c$ (A Salah, B Benar) | $d$ (Keduanya Salah) | $\chi^2$ (Edwards) | $p$-value | Cohen's Kappa ($\kappa$) | Kesimpulan Statistik ($\alpha=0,05$) |
-|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
-| 1 | **TAPT IndoBERT-LoRA** vs **LSTM Baseline** | 1.127 | 258 | 118 | 227 | **51,3856** | **$7,59 \times 10^{-13}$** | 0,5644 | **$H_0$ Ditolak** (Signifikan Mutlak pada $\alpha=0,001$) |
-| 2 | **IndoBERTweet-LoRA (Vanilla)** vs **LSTM Baseline** | 1.102 | 260 | 143 | 225 | **33,3896** | **$7,54 \times 10^{-9}$** | 0,5460 | **$H_0$ Ditolak** (Signifikan Mutlak pada $\alpha=0,001$) |
-| 3 | **TAPT IndoBERT-LoRA** vs **IndoBERTweet-LoRA (Vanilla)** | 1.313 | 72 | 49 | 296 | **4,0000** | **0,0455** | 0,8628 | **$H_0$ Ditolak** (Signifikan pada $\alpha=0,05$) |
-| 4 | **IndoBERTweet-LoRA CW** vs **LSTM Class Weight** | 1.056 | 264 | 186 | 224 | **13,1756** | **0,0003** | 0,5122 | **$H_0$ Ditolak** (IndoBERT CW Unggul Signifikan) |
-| 5 | **IndoBERTweet-LoRA ROS** vs **LSTM ROS** | 1.059 | 283 | 160 | 228 | **33,5982** | **$6,78 \times 10^{-9}$** | 0,5274 | **$H_0$ Ditolak** (IndoBERT ROS Unggul Signifikan) |
-| 6 | **IndoBERTweet-LoRA RUS** vs **LSTM RUS** | 794 | 517 | 148 | 271 | **203,6451** | **$< 10^{-15}$** | 0,3744 | **$H_0$ Ditolak** (IndoBERT RUS Unggul Telak Mutlak) |
-| 7 | **IndoBERTweet-LoRA SMOTE** vs **LSTM SMOTE** | 899 | 378 | 206 | 247 | **50,0702** | **$1,48 \times 10^{-12}$** | 0,3479 | **$H_0$ Ditolak** (IndoBERT SMOTE Unggul Telak) |
-| 8 | **IndoBERTweet-LoRA CW** vs **IndoBERTweet-LoRA (Vanilla)** | 1.224 | 96 | 138 | 272 | **7,1838** | **0,0074** | 0,7611 | **$H_0$ Ditolak** (Signifikan Mengubah Prediksi) |
-| 9 | **IndoBERTweet-LoRA ROS** vs **IndoBERTweet-LoRA (Vanilla)** | 1.226 | 116 | 136 | 252 | **1,4325** | **0,2314** | 0,7394 | **$H_0$ Diterima** (Performa Setara) |
-| 10 | **IndoBERTweet-LoRA RUS** vs **IndoBERTweet-LoRA (Vanilla)** | 1.228 | 83 | 134 | 285 | **11,5207** | **0,0007** | 0,7839 | **$H_0$ Ditolak** (Signifikan Berbeda) |
-| 11 | **IndoBERTweet-LoRA SMOTE** vs **IndoBERTweet-LoRA (Vanilla)**| 1.203 | 74 | 159 | 294 | **30,2833** | **$3,73 \times 10^{-8}$** | 0,7630 | **$H_0$ Ditolak** (Signifikan Berbeda) |
-| 12 | **LSTM Class Weight** vs **LSTM Baseline** | 1.109 | 133 | 136 | 352 | **0,0149** | **0,9029** | 0,6519 | **$H_0$ Diterima** (Performa Global Setara) |
-| 13 | **LSTM ROS** vs **LSTM Baseline** | 1.063 | 156 | 182 | 329 | **1,8491** | **0,1739** | 0,5883 | **$H_0$ Diterima** (Performa Global Setara) |
+Ringkasan: dari **55 pasangan unik** seluruh kombinasi 11 model, sebanyak **47 pasangan berbeda signifikan ($p < 0,05$)** dan **8 pasangan setara secara statistik ($p \ge 0,05$)**. Catatan verifikasi hitung manual: (1) `Macro F1` pada Tabel 1 memakai rata-rata per kelas $\frac{1}{3}\sum F1_c$ (bukan rata-rata harmonik langsung dari Macro Precision & Macro Recall) dan *Generalization Gap* dihitung dari float mentah sebelum pembulatan (`±0,01%`); (2) **IndoBERTweet-LoRA (Vanilla)** menggunakan `indobert_p1_sweep_test_predictions.csv` (77,98%); (3) 5 model **LSTM (#1–#5)** pada tabel kontingensi McNemar menggunakan arsip prediksi per-tweet `pred_emp_lstm_*_s42.csv` (snapshot `36109af`: 71,97%, 71,79%, 70,46%, 54,45%, 63,87%) demi stabilitas hasil uji pra-perluasan.
+
+| No | Kategori | Pasangan Model ($A$ vs $B$) | $a$ (Keduanya Benar) | $b$ ($A$ Benar, $B$ Salah) | $c$ ($A$ Salah, $B$ Benar) | $d$ (Keduanya Salah) | $\chi^2$ (Edwards) | $p$-value | Cohen's Kappa ($\kappa$) | Keputusan Statistik ($\alpha=0,05$) |
+|:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
+| 1 | Model Puncak TAPT vs Model Lain | **TAPT IndoBERT-LoRA** vs **IndoBERTweet-LoRA (Vanilla)** | 1.292 | 93 | 57 | 288 | **8,1667** | **0,0043** | 0,8389 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,01$) |
+| 2 | Model Puncak TAPT vs Model Lain | **TAPT IndoBERT-LoRA** vs **LSTM Baseline** | 1.127 | 258 | 118 | 227 | **51,3856** | **$7,59 \times 10^{-13}$** | 0,5644 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 3 | Model Puncak TAPT vs Model Lain | **TAPT IndoBERT-LoRA** vs **LSTM Class Weight** | 1.135 | 250 | 107 | 238 | **56,4818** | **$5,67 \times 10^{-14}$** | 0,5665 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 4 | Model Puncak TAPT vs Model Lain | **TAPT IndoBERT-LoRA** vs **LSTM ROS** | 1.099 | 286 | 120 | 225 | **67,0567** | **$2,64 \times 10^{-16}$** | 0,5521 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 5 | Model Puncak TAPT vs Model Lain | **TAPT IndoBERT-LoRA** vs **LSTM RUS** | 805 | 580 | 137 | 208 | **272,4742** | **$3,28 \times 10^{-61}$** | 0,3350 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 6 | Model Puncak TAPT vs Model Lain | **TAPT IndoBERT-LoRA** vs **LSTM SMOTE** | 991 | 394 | 114 | 231 | **153,2303** | **$3,41 \times 10^{-35}$** | 0,4015 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 7 | Model Puncak TAPT vs Model Lain | **TAPT IndoBERT-LoRA** vs **IndoBERTweet-LoRA CW** | 1.236 | 149 | 84 | 261 | **17,5794** | **$2,76 \times 10^{-5}$** | 0,7622 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 8 | Model Puncak TAPT vs Model Lain | **TAPT IndoBERT-LoRA** vs **IndoBERTweet-LoRA ROS** | 1.249 | 136 | 93 | 252 | **7,7031** | **0,0055** | 0,7604 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,01$) |
+| 9 | Model Puncak TAPT vs Model Lain | **TAPT IndoBERT-LoRA** vs **IndoBERTweet-LoRA RUS** | 1.240 | 145 | 71 | 274 | **24,6713** | **$6,80 \times 10^{-7}$** | 0,7738 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 10 | Model Puncak TAPT vs Model Lain | **TAPT IndoBERT-LoRA** vs **IndoBERTweet-LoRA SMOTE** | 1.213 | 172 | 64 | 281 | **48,5127** | **$3,28 \times 10^{-12}$** | 0,7506 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 11 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA SMOTE** vs **LSTM SMOTE** | 899 | 378 | 206 | 247 | **50,0702** | **$1,48 \times 10^{-12}$** | 0,3479 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 12 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA RUS** vs **LSTM RUS** | 794 | 517 | 148 | 271 | **203,6451** | **$3,35 \times 10^{-46}$** | 0,3744 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 13 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA ROS** vs **LSTM ROS** | 1.059 | 283 | 160 | 228 | **33,5982** | **$6,78 \times 10^{-9}$** | 0,5274 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 14 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA CW** vs **LSTM Class Weight** | 1.056 | 264 | 186 | 224 | **13,1756** | **0,0003** | 0,5122 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 15 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA (Vanilla)** vs **LSTM Baseline** | 1.073 | 276 | 172 | 209 | **23,6808** | **$1,14 \times 10^{-6}$** | 0,5108 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 16 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA SMOTE** vs **LSTM Baseline** | 1.024 | 253 | 221 | 232 | **2,0274** | **0,1545** | 0,4832 | $H_0$ Diterima (Setara) |
+| 17 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA SMOTE** vs **LSTM Class Weight** | 1.041 | 236 | 201 | 252 | **2,6453** | **0,1039** | 0,5103 | $H_0$ Diterima (Setara) |
+| 18 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA SMOTE** vs **LSTM ROS** | 1.024 | 253 | 195 | 258 | **7,2522** | **0,0071** | 0,5261 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,01$) |
+| 19 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA SMOTE** vs **LSTM RUS** | 772 | 505 | 170 | 283 | **165,2681** | **$7,99 \times 10^{-38}$** | 0,3660 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 20 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA RUS** vs **LSTM Baseline** | 1.035 | 276 | 210 | 209 | **8,6934** | **0,0032** | 0,4891 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,01$) |
+| 21 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA RUS** vs **LSTM Class Weight** | 1.052 | 259 | 190 | 229 | **10,2984** | **0,0013** | 0,5086 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,01$) |
+| 22 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA RUS** vs **LSTM ROS** | 1.041 | 270 | 178 | 241 | **18,4844** | **$1,71 \times 10^{-5}$** | 0,5343 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 23 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA RUS** vs **LSTM SMOTE** | 912 | 399 | 193 | 226 | **70,9882** | **$3,59 \times 10^{-17}$** | 0,3521 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 24 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA ROS** vs **LSTM Baseline** | 1.058 | 284 | 187 | 201 | **19,5669** | **$9,71 \times 10^{-6}$** | 0,4980 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 25 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA ROS** vs **LSTM Class Weight** | 1.067 | 275 | 175 | 213 | **21,7800** | **$3,06 \times 10^{-6}$** | 0,5001 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 26 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA ROS** vs **LSTM RUS** | 799 | 543 | 143 | 245 | **232,0714** | **$2,11 \times 10^{-52}$** | 0,3579 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 27 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA ROS** vs **LSTM SMOTE** | 926 | 416 | 179 | 209 | **93,6067** | **$3,85 \times 10^{-22}$** | 0,3554 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 28 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA CW** vs **LSTM Baseline** | 1.046 | 274 | 199 | 211 | **11,5772** | **0,0007** | 0,5028 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 29 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA CW** vs **LSTM ROS** | 1.050 | 270 | 169 | 241 | **22,7790** | **$1,82 \times 10^{-6}$** | 0,5445 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 30 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA CW** vs **LSTM RUS** | 796 | 524 | 146 | 264 | **212,1328** | **$4,70 \times 10^{-48}$** | 0,3706 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 31 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA CW** vs **LSTM SMOTE** | 910 | 410 | 195 | 215 | **75,6959** | **$3,31 \times 10^{-18}$** | 0,3518 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 32 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA (Vanilla)** vs **LSTM Class Weight** | 1.082 | 267 | 160 | 221 | **26,3138** | **$2,90 \times 10^{-7}$** | 0,5185 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 33 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA (Vanilla)** vs **LSTM ROS** | 1.059 | 290 | 160 | 221 | **36,9800** | **$1,19 \times 10^{-9}$** | 0,5191 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 34 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA (Vanilla)** vs **LSTM RUS** | 791 | 558 | 151 | 230 | **232,4908** | **$1,71 \times 10^{-52}$** | 0,3306 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 35 | Lintas Arsitektur (IndoBERT vs LSTM) | **IndoBERTweet-LoRA (Vanilla)** vs **LSTM SMOTE** | 934 | 415 | 171 | 210 | **100,7662** | **$1,04 \times 10^{-23}$** | 0,3585 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 36 | Internal Keluarga IndoBERTweet-LoRA | **IndoBERTweet-LoRA SMOTE** vs **IndoBERTweet-LoRA (Vanilla)** | 1.212 | 65 | 137 | 316 | **24,9554** | **$5,87 \times 10^{-7}$** | 0,7946 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 37 | Internal Keluarga IndoBERTweet-LoRA | **IndoBERTweet-LoRA SMOTE** vs **IndoBERTweet-LoRA CW** | 1.233 | 44 | 87 | 366 | **13,4656** | **0,0002** | 0,8652 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 38 | Internal Keluarga IndoBERTweet-LoRA | **IndoBERTweet-LoRA SMOTE** vs **IndoBERTweet-LoRA ROS** | 1.205 | 72 | 137 | 316 | **19,5981** | **$9,56 \times 10^{-6}$** | 0,7861 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 39 | Internal Keluarga IndoBERTweet-LoRA | **IndoBERTweet-LoRA SMOTE** vs **IndoBERTweet-LoRA RUS** | 1.277 | 0 | 34 | 419 | **32,0294** | **$1,52 \times 10^{-8}$** | 0,9688 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 40 | Internal Keluarga IndoBERTweet-LoRA | **IndoBERTweet-LoRA RUS** vs **IndoBERTweet-LoRA (Vanilla)** | 1.240 | 71 | 109 | 310 | **7,6056** | **0,0058** | 0,8178 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,01$) |
+| 41 | Internal Keluarga IndoBERTweet-LoRA | **IndoBERTweet-LoRA RUS** vs **IndoBERTweet-LoRA CW** | 1.264 | 47 | 56 | 363 | **0,6214** | **0,4305** | 0,8917 | $H_0$ Diterima (Setara) |
+| 42 | Internal Keluarga IndoBERTweet-LoRA | **IndoBERTweet-LoRA RUS** vs **IndoBERTweet-LoRA ROS** | 1.234 | 77 | 108 | 311 | **4,8649** | **0,0274** | 0,8119 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,05$) |
+| 43 | Internal Keluarga IndoBERTweet-LoRA | **IndoBERTweet-LoRA ROS** vs **IndoBERTweet-LoRA (Vanilla)** | 1.232 | 110 | 117 | 271 | **0,1586** | **0,6905** | 0,7690 | $H_0$ Diterima (Setara) |
+| 44 | Internal Keluarga IndoBERTweet-LoRA | **IndoBERTweet-LoRA ROS** vs **IndoBERTweet-LoRA CW** | 1.253 | 89 | 67 | 321 | **2,8269** | **0,0927** | 0,8421 | $H_0$ Diterima (Setara) |
+| 45 | Internal Keluarga IndoBERTweet-LoRA | **IndoBERTweet-LoRA CW** vs **IndoBERTweet-LoRA (Vanilla)** | 1.239 | 81 | 110 | 300 | **4,1047** | **0,0428** | 0,8048 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,05$) |
+| 46 | Internal Keluarga LSTM | **LSTM SMOTE** vs **LSTM Baseline** | 977 | 128 | 268 | 357 | **48,7904** | **$2,85 \times 10^{-12}$** | 0,5019 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 47 | Internal Keluarga LSTM | **LSTM SMOTE** vs **LSTM Class Weight** | 1.002 | 103 | 240 | 385 | **53,9242** | **$2,08 \times 10^{-13}$** | 0,5521 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 48 | Internal Keluarga LSTM | **LSTM SMOTE** vs **LSTM ROS** | 933 | 172 | 286 | 339 | **27,8799** | **$1,29 \times 10^{-7}$** | 0,4478 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 49 | Internal Keluarga LSTM | **LSTM SMOTE** vs **LSTM RUS** | 649 | 456 | 293 | 332 | **35,0387** | **$3,23 \times 10^{-9}$** | 0,2612 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 50 | Internal Keluarga LSTM | **LSTM RUS** vs **LSTM Baseline** | 772 | 170 | 473 | 315 | **141,8414** | **$1,05 \times 10^{-32}$** | 0,3737 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 51 | Internal Keluarga LSTM | **LSTM RUS** vs **LSTM Class Weight** | 767 | 175 | 475 | 313 | **137,5400** | **$9,19 \times 10^{-32}$** | 0,3697 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 52 | Internal Keluarga LSTM | **LSTM RUS** vs **LSTM ROS** | 781 | 161 | 438 | 350 | **127,1720** | **$1,70 \times 10^{-29}$** | 0,4030 | **$H_0$ Ditolak** (Signifikan, $\alpha=0,001$) |
+| 53 | Internal Keluarga LSTM | **LSTM ROS** vs **LSTM Baseline** | 1.063 | 156 | 182 | 329 | **1,8491** | **0,1739** | 0,5883 | $H_0$ Diterima (Setara) |
+| 54 | Internal Keluarga LSTM | **LSTM ROS** vs **LSTM Class Weight** | 1.070 | 149 | 172 | 339 | **1,5078** | **0,2195** | 0,6007 | $H_0$ Diterima (Setara) |
+| 55 | Internal Keluarga LSTM | **LSTM Class Weight** vs **LSTM Baseline** | 1.109 | 133 | 136 | 352 | **0,0149** | **0,9029** | 0,6519 | $H_0$ Diterima (Setara) |
 
 ---
 
@@ -102,9 +145,9 @@ eq P(c)$. Ada perbedaan kemampuan yang nyata dan sistematis.
 1. **Mitigasi Information Loss pada IndoBERT RUS**:
    - Berbeda dengan LSTM yang hancur ke 53,06%, **IndoBERT RUS tetap kokoh di 75,78% Akurasi dan 72,67% Macro F1**. Representasi pra-latih berbasis jutaan tweet Indonesia memberikan cadangan semantik yang kebal terhadap hilangnya sebagian data latih mayoritas.
 2. **Kestabilan SMOTE pada Ruang Laten**:
-   - IndoBERT SMOTE bekerja pada ruang representasi kontinu 768-dimensi kalimat, membukukan **74,86% Akurasi dan 71,35% Macro F1**, jauh lebih stabil dibandingkan LSTM SMOTE.
+   - IndoBERT SMOTE bekerja pada ruang representasi kontinu 768-dimensi kalimat, membukukan **73,82% Akurasi dan 69,79% Macro F1**, jauh lebih stabil dibandingkan LSTM SMOTE.
 3. **Class Weight Menyelamatkan Kelas Minoritas**:
    - Penalti bobot loss pada IndoBERT CW melesatkan Recall Netral ke **69,21%** (tertinggi kedua dalam riset), membuktikan bahwa cost-sensitive learning sangat ideal diterapkan pada Transformer media sosial.
 
 ### C. Keberhasilan Puncak Task-Adaptive Pretraining (TAPT)
-- 3 epoch Masked Language Modeling (MLM, $lr=5 	imes 10^{-5}$) pada data spesifik banjir Sumatra mengadaptasi leksikon bencana lokal, mengantarkan **TAPT IndoBERTweet-LoRA menjadi juara terbaik mutlak** yang menembus batas psikologis akurasi 80% (**80,06%**) dan Macro F1 **74,61%**.
+- 3 epoch Masked Language Modeling (MLM, $lr=5 \times 10^{-5}$) pada data spesifik banjir Sumatra mengadaptasi leksikon bencana lokal, mengantarkan **TAPT IndoBERTweet-LoRA menjadi juara terbaik mutlak** yang menembus batas psikologis akurasi 80% (**80,06%**) dan Macro F1 **74,61%**.

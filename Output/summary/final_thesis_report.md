@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Arsip Historis (Fase Eksperimen Awal PyTorch LSTM 3-Seed)**: Dokumen ini adalah laporan fase awal sebelum penyelarasan akhir **11 Model Komparatif** (`LSTM` vs `IndoBERTweet-LoRA` vs `TAPT`) dan uji McNemar 55 pasang. Untuk rujukan resmi terbaru gunakan [`../../SUMMARY_MODEL.md`](../../SUMMARY_MODEL.md), [`master_summary.csv`](master_summary.csv), [`master_model_comparison_empiris.csv`](master_model_comparison_empiris.csv), dan [`tabel_uji_mcnemar.csv`](tabel_uji_mcnemar.csv).
+
 # Laporan Akhir Eksperimen Tesis — Pemodelan LSTM & Strategi Penyeimbangan Data
 
 **Tanggal:** `2026-09-02 21:05:27`  

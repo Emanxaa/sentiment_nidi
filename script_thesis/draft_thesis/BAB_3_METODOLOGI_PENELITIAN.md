@@ -10,7 +10,7 @@ Alur komprehensif penelitian terbagi dalam empat tahapan utama:
 1. **Pengadaan dan Pembersihan Data (Preprocessing Modular)**: Pembersihan regex komprehensif, normalisasi leksikon kata gaul/slang, dan standardisasi label sentimen.
 2. **Partisi Data Bebas Kebocoran (*Zero Data Leakage*)**: Pembagian partisi data train, validation, dan test set dengan kunci acak terkunci `seed=42`.
 3. **Pembentukan 3 Skenario Simulasi Ketimpangan Data Latih**: Pembangunan skenario Seimbang (1:1:1), Moderat (6:3:1), dan Ekstrem (8:1:1) dari partisi data latih murni.
-4. **Eksperimen Pemodelan, Tuning, Adaptasi Domain, & Uji Signifikansi**: Pelatihan varian LSTM (Vanilla/Nonbalancing, Class Weighting, ROS, RUS, SMOTE), IndoBERTweet-LoRA Vanilla, eksplorasi optimasi hiperparameter (*P1 Hyperparameter Sweep*), dan adaptasi domain mendalam *Task-Adaptive Pretraining* (*P2 TAPT via Masked Language Modeling*), diiringi evaluasi matriks konfusi komparatif serta uji inferensial McNemar's Test.
+4. **Eksperimen Pemodelan, Tuning, Adaptasi Domain, & Uji Signifikansi**: Pelatihan 5 varian LSTM (Baseline/Imbalance, Class Weighting, ROS, RUS, SMOTE) dan 6 varian IndoBERTweet-LoRA (Vanilla Adapter hasil *P1 Hyperparameter Sweep*, Class Weighting, ROS, RUS, SMOTE ruang laten, serta *P2 TAPT via Masked Language Modeling*), diiringi evaluasi matriks konfusi komparatif, simulasi 3 rasio ketimpangan, serta uji inferensial McNemar's Test lengkap $\binom{11}{2} = 55$ pasangan & Cohen's Kappa.
 
 ---
 
@@ -76,7 +76,7 @@ Masalah utama dalam analisis sentimen media sosial adalah ketimpangan kelas (*cl
    * Kuota sampel: 1.000 Negatif : 1.000 Netral : 1.000 Positif (Total = 3.000 sampel).
    * Bertujuan sebagai kontrol dasar (*ideal benchmark*) untuk melihat bagaimana performa model apabila data latih memiliki prior kelas yang identik sempurna.
 2. **Skenario B: Ketimpangan Moderat (Rasio 6:3:1)**
-   * Kuota sampel: 3.000 Negatif : 500 Netral : 1.500 Positif (Total = 5.000 sampel).
+   * Kuota sampel: 3.000 Negatif : 1.500 Positif : 500 Netral (Total = 5.000 sampel).
    * Bertujuan merefleksikan kondisi ketimpangan menengah di mana kelas Netral mengalami penyusutan menjadi minoritas.
 3. **Skenario C: Ketimpangan Ekstrem / Ekor Panjang (Rasio 8:1:1)**
    * Kuota sampel: 3.200 Negatif : 400 Netral : 400 Positif (Total = 4.000 sampel).
@@ -142,7 +142,7 @@ Kinerja model dievaluasi secara menyeluruh menggunakan metrik standar klasifikas
    $$\text{Macro F1} = \frac{1}{3} \sum_{c=0}^{2} F1_c$$
 3. **Recall Minoritas (Netral)**: Kemampuan model dalam menemukan kembali seluruh sampel kelas netral yang sebenarnya:
    $$\text{Recall}_{\text{Netral}} = \frac{TP_{\text{Netral}}}{TP_{\text{Netral}} + FN_{\text{Netral}}}$$
-4. **Uji Signifikansi Inferensial McNemar (*McNemar's Chi-Square Test*)**:
-   Untuk menguji apakah perbedaan akurasi antara IndoBERTweet-LoRA dan Baseline LSTM signifikan secara statistik atau hanya kebetulan acak, dihitung tabel kontinjensi $2 \times 2$ dengan statistik uji bertransformasi koreksi kontinuitas Edwards:
+4. **Uji Signifikansi Inferensial McNemar (*McNemar's Chi-Square Test*) & Cohen's Kappa**:
+   Untuk menguji apakah perbedaan akurasi antar seluruh kombinasi $\binom{11}{2} = 55$ pasangan dari 11 model signifikan secara statistik atau hanya kebetulan acak, dihitung tabel kontinjensi $2 \times 2$ pada data uji berpasangan terkunci ($n = 1.730$) dengan statistik uji koreksi kontinuitas Edwards:
    $$\chi^2 = \frac{(|b - c| - 1)^2}{b + c}$$
-   di mana $b$ adalah jumlah sampel yang dijawab benar oleh model A namun salah oleh model B, dan $c$ adalah sebaliknya. Derajat kebebasan ($df$) = 1, dengan tingkat signifikansi $\alpha = 0,05$.
+   di mana $b$ adalah jumlah sampel yang dijawab benar oleh model A namun salah oleh model B, dan $c$ adalah sebaliknya. Derajat kebebasan $df = 1$ dengan tingkat signifikansi $\alpha = 0,05$ ($\alpha = 0,01$ dan $0,001$ untuk signifikansi lebih ketat), dilengkapi koefisien kesepakatan **Cohen's Kappa ($\kappa$)**.

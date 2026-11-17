@@ -241,7 +241,7 @@ Bobot Asli W_0 (d x k)         ▼
   1. Teks di-forward ke encoder IndoBERT beku untuk mengekstraksi vektor token `[CLS]` (vektor kontinu $768$-d).
   2. Algoritma SMOTE bekerja pada ruang vektor kontinu $768$-d tersebut untuk membangkitkan vektor laten sintetis kelas minoritas.
   3. Vektor laten sintetis dialirkan ke classifier head LoRA.
-* **Hasil**: Operasi pada ruang kontinu valid secara matematis, membukukan Akurasi stabil **$74,86\%$** dan F1 **$71,35\%$**.
+* **Hasil**: Operasi pada ruang kontinu valid secara matematis, membukukan Akurasi stabil **$73,82\%$** dan F1 **$69,79\%$**.
 
 #### Model 11: Task-Adaptive Pretraining (TAPT) + LoRA (Model Usulan Puncak)
 * **Landasan Teori**: Donahue et al. (2020) membuktikan bahwa model bahasa umum (*general-domain*) akan mengalami lonjakan pemahaman jika diadaptasikan terlebih dahulu pada domain spesifik melalui tugas pra-latih kedua tanpa supervisi (*Masked Language Modeling*).
@@ -317,13 +317,13 @@ $$\chi^2 = \frac{(|b - c| - 1)^2}{b + c}, \quad df = 1$$
 * **Hipotesis Alternatif ($H_1$)**: $P(b) \neq P(c)$ (Perbedaan performa signifikan secara sistematis).
 * **Ambang Batas**: Signifikan jika $p < 0,05$ ($\chi^2 > 3,841$).
 
-### 6.3 Ringkasan Pembuktian Empiris Kunci:
+### 6.3 Ringkasan Pembuktian Empiris Kunci ($\binom{11}{2} = 55$ Pasang, 47/55 Signifikan pada $\alpha = 0,05$):
 1. **TAPT IndoBERT-LoRA vs LSTM Baseline**:
    $$\chi^2 = 51,3856, \quad p = 7,59 \times 10^{-13} \quad (p \ll 0,001)$$
    **$H_0$ Ditolak Mutlak**. Keunggulan TAPT atas LSTM terbukti secara ilmiah 100% nyata dan mustahil terjadi karena faktor keberuntungan partisi data.
 2. **TAPT IndoBERT-LoRA vs IndoBERT-LoRA Vanilla**:
-   $$\chi^2 = 4,0000, \quad p = 0,0455 \quad (p < 0,05)$$
-   **$H_0$ Ditolak**. Terbukti bahwa penambahan 3 epoch adaptasi domain MLM secara signifikan meningkatkan kemampuan generalisasi model dibandingkan vanilla IndoBERT.
+   $$\chi^2 = 8,1667, \quad p = 0,0043 \quad (p < 0,01)$$
+   **$H_0$ Ditolak**. Terbukti bahwa penambahan 3 epoch adaptasi domain MLM secara signifikan meningkatkan kemampuan generalisasi model dibandingkan vanilla IndoBERT (dan TAPT signifikan mengalahkan seluruh 10 model pembanding lainnya).
 
 ---
 
@@ -368,4 +368,4 @@ Jika klien atau penguji menanyakan hal-hal teknis berikut, gunakan argumen berba
 
 #### Q4: "Apa bukti bahwa TAPT benar-benar berguna dan bukan sekadar membuang waktu komputasi?"
 > **Jawaban Telak**:
-> *"Efektivitas TAPT telah dibuktikan melalui Uji Signifikansi Statistik Inferensial McNemar berpasangan melawan IndoBERT Vanilla ($n=1.730$). Nilai $\chi^2 = 4,0000$ dengan $p = 0,0455$ ($p < 0,05$). Karena $p < 0,05$, hipotesis nol ditolak secara meyakinkan, membuktikan bahwa 3 epoch MLM pada leksikon banjir lokal memberikan peningkatan kemampuan yang nyata secara statistik."*
+> *"Efektivitas TAPT telah dibuktikan melalui Uji Signifikansi Statistik Inferensial McNemar berpasangan melawan seluruh 10 model lain ($n=1.730$), termasuk melawan IndoBERT Vanilla ($\chi^2 = 8,1667$ dengan $p = 0,0043 < 0,01$). Karena $p < 0,01$, hipotesis nol ditolak secara meyakinkan pada tingkat kepercayaan >99%, membuktikan bahwa 3 epoch MLM pada leksikon banjir lokal memberikan peningkatan kemampuan yang nyata secara statistik."*

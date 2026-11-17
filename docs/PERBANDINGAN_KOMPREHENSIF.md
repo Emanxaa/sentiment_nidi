@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Catatan Arsip Fase Sebelumnya**: Dokumen ini merekam perbandingan v1 vs v2 dari fase eksperimen awal (termasuk BiLSTM & arsip notebook `05_evaluasi_komparasi_dan_signifikansi.ipynb`). Untuk hasil final terkini **13 Notebook / 11 Model Komparatif / Uji McNemar Lengkap 55 Pasang ($\binom{11}{2}$)**, gunakan [`SUMMARY_MODEL.md`](../SUMMARY_MODEL.md) dan [`script_thesis/draft_thesis/BAB_4_HASIL_DAN_PEMBAHASAN.md`](../script_thesis/draft_thesis/BAB_4_HASIL_DAN_PEMBAHASAN.md).
+
 # PERBANDINGAN KOMPREHENSIF: DATA LAMA (V1) VS DATA BARU (V2)
 ## Bukti Empiris & Signifikansi Statistik Keunggulan IndoBERTweet-LoRA Atas LSTM & BiLSTM
 
