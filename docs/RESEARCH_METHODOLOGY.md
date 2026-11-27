@@ -244,7 +244,9 @@ Penelitian ini menggunakan dua jalur representasi data dengan karakteristik yang
 ### A. Jalur Data Lama (Legacy Pipeline)
 1. **Pembersihan Kasar**: Teks mentah dibersihkan menggunakan pembersihan string Twitter standar di `01_preprocessing.ipynb`.
 2. **Stopword Removal Agresif**: Seluruh kata sambung dan partikel gramatikal dibuang untuk menghasilkan kolom **`clean_text_lstm`** (panjang median pendek: ~8 kata).
-3. **Ekstraksi Emoticon Eksplisit**: Emoticon diekstrak dan diterjemahkan menjadi kata emosi formal dalam tanda kurung siku (misal: `:)` $ightarrow$ `[senang]`, `:(` $ightarrow$ `[sedih]`) pada kolom **`text_bert`**.
+3. **Ekstraksi Emoticon Eksplisit**: Emoticon diekstrak dan diterjemahkan menjadi kata emosi formal dalam tanda kurung siku (misal: `:)` $
+ightarrow$ `[senang]`, `:(` $
+ightarrow$ `[sedih]`) pada kolom **`text_bert`**.
 4. **Partisi**: 80% Train ($n=6.918$), 20% Test ($n=1.730$) dengan `random_state=42`.
 
 ### B. Jalur Data Baru v2 (Data-Centric AI Pipeline)
@@ -269,7 +271,7 @@ Penelitian ini menggunakan dua jalur representasi data dengan karakteristik yang
 * **Konvergensi**: EarlyStopping dengan `monitor='val_loss'`, `patience=3`, dan `restore_best_weights=True`.
 * **Metode Penyeimbangan**:
   1. *Natural*: Melatih pada distribusi asli (54% : 17% : 28%).
-  2. *Class Weight (CW)*: Memberikan bobot penalti loss terbalik dari frekuensi kelas ($w_j = rac{N}{3 \cdot n_j}$).
+  2. *Class Weight (CW)*: Memberikan bobot penalti loss terbalik dari frekuensi kelas ($w_j = \frac{N}{3 \cdot n_j}$).
   3. *Random Oversampling (ROS)*: Menduplikasi sampel kelas minoritas Netral secara acak hingga setara mayoritas.
   4. *Random Undersampling (RUS)*: Memangkas sampel kelas mayoritas hingga setara kelas Netral.
   5. *SMOTE*: Interpolasi sintetis linier pada representasi sekuensial.
@@ -282,16 +284,16 @@ Penelitian ini menggunakan dua jalur representasi data dengan karakteristik yang
 * **Bobot Dasar Model**: `indolem/indobertweet-base-uncased` (124 juta parameter).
 * **Konfigurasi LoRA Adapter (PEFT)**:
   - Rank ($r$): 8 atau 16
-  - Scaling factor ($lpha$): 16 atau 32
+  - Scaling factor ($\alpha$): 16 atau 32
   - LoRA Dropout: 0,05 atau 0,30
   - Target Modules: `["query", "value"]`
   - Modules to Save: `["classifier"]`
   - Efisiensi Parameter: Hanya **296.067 parameter (0,26%)** yang dilatih, 99,74% bobot dasar dibekukan (*frozen*).
-* **Optimizer**: AdamW ($lr = 2	imes 10^{-4}$, weight decay = $0,01$).
+* **Optimizer**: AdamW ($lr = 2\times 10^{-4}$, weight decay = $0,01$).
 * **Batch Size**: 16.
 * **Checkpoint Restoration**: `load_best_model_at_end=True`, `metric_for_best_model="f1_macro"`.
 * **Post-Hoc Threshold Calibration**:
-  Mengalikan vektor probabilitas logit pada kelas minoritas dengan $w = [1,0 	ext{ (Negatif)}, 1,5 	ext{ (Netral)}, 1,0 	ext{ (Positif)}]$ untuk menggeser batas keputusan tanpa merusak representasi semantik dasar.
+  Mengalikan vektor probabilitas logit pada kelas minoritas dengan $w = [1,0 \text{ (Negatif)}, 1,5 \text{ (Netral)}, 1,0 \text{ (Positif)}]$ untuk menggeser batas keputusan tanpa merusak representasi semantik dasar.
 
 ---
 

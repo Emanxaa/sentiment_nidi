@@ -76,9 +76,10 @@ AUDIT_NOTE_MD = (
     "3. **Rumus Cohen's Kappa ($\\kappa$)**: Kolom `Cohen Kappa (kappa)` pada uji McNemar "
     "mengukur kesepakatan label prediksi **3-kelas** (`0=Negatif, 1=Netral, 2=Positif`) antar dua model "
     "(`cohen_kappa_score(y_pred_A, y_pred_B)`), bukan matriks biner $2\\times 2$ benar/salah $(a,b,c,d)$.\n"
-    "4. **Sumber Prediksi Uji McNemar Keluarga LSTM (#1–#5)**: Uji McNemar & Kappa seluruh 55 pasangan "
-    "menggunakan arsip prediksi per-tweet `Output/predictions/pred_emp_lstm_*_s42.csv` (snapshot "
-    "`36109af`: akurasi 71,97%, 71,79%, 70,46%, 54,45%, 63,87%) demi menjaga stabilitas hasil uji pra-perluasan."
+    "4. **Konsistensi Penuh 11 Model (Bobot -> Prediksi -> Tabel -> McNemar)**: Seluruh "
+    "11 model menggunakan arsip prediksi per-tweet resmi `Output/predictions/` "
+    "(bobot `.pkl` keluarga LSTM #1–#5 terverifikasi cocok 1.730/1.730 baris terhadap "
+    "CSV prediksi serta tabel McNemar & Confusion Matrix tanpa diskrepansi)."
 )
 
 
@@ -534,9 +535,12 @@ def fix_notebook_13(records: list[dict], chart_png: bytes) -> None:
             )
         ]
 
-        # Sel 13: tambahkan Catatan Audit Hitung Manual (idempotent)
-        if "Catatan Verifikasi Hitung Manual" not in nb.cells[13].source:
-            nb.cells[13].source = nb.cells[13].source.rstrip() + AUDIT_NOTE_MD
+        # Sel 13: perbarui atau sisipkan Catatan Verifikasi Hitung Manual tanpa menyisakan catatan snapshot lama
+        src13 = nb.cells[13].source
+        marker = "\n\n---\n\n### Catatan Verifikasi Hitung Manual"
+        if marker in src13:
+            src13 = src13[: src13.index(marker)]
+        nb.cells[13].source = src13.rstrip() + AUDIT_NOTE_MD
 
         nbformat.write(nb, nb_path)
 

@@ -89,9 +89,9 @@ Salah satu terobosan penting proyek ini adalah memisahkan representasi teks menj
                      │                                               │
    - Case folding (huruf kecil)                   - Pertahankan kapitalisasi asli
    - Hapus tanda baca & angka                     - Pertahankan tanda baca (!, ?, titik)
-   - Normalisasi 4.334 kata gaul/slang            - Konversi emoji ke deskripsi teks
+   - Normalisasi leksikon gaul/slang (15.006 entri / 4.331 unik) - Konversi emoji ke deskripsi teks
    - Tokenisasi Integer Kata Diskrit              - Subword BPE Tokenizer (WordPiece)
-   - Padding sekuens (maxlen=60)                  - Dynamic Padding (maxlen=64/128)
+   - Padding sekuens (maxlen=50)                  - Dynamic Padding (maxlen=64/128)
 ```
 
 1. **Jalur 1: `clean_text` (Khusus LSTM)**:
@@ -118,23 +118,25 @@ LSTM dirancang oleh Hochreiter & Schmidhuber untuk mengatasi masalah *Vanishing 
    $$h_t = o_t \odot \tanh(C_t)$$
 
 #### Konfigurasi Arsitektur Fisik LSTM Proyek:
-* **Input Layer**: Sequence vector integer (Panjang maksimal $= 60$ token).
-* **Embedding Layer**: $Vocab\_Size = 5.000$, $Embedding\_Dim = 128$.
-* **LSTM Layer**: $Units = 32$ (Baseline) / $64$ (Balancing variants).
-* **Regularisasi**: Dropout $= 0.2$ pasca-LSTM untuk mencegah overfitting.
+* **Input Layer**: Sequence vector integer (`maxlen = 50` token, `padding='post', truncating='post'`).
+* **Embedding Layer**: $Vocab\_Size = 10.000$, $Embedding\_Dim = 128$.
+* **LSTM Layer**: $Units = 32$ (Baseline) / $64$ (CW, ROS, RUS, SMOTE).
+* **Regularisasi**: Dropout $= 0.2$ (Baseline/CW/ROS/RUS) dan $0.3$ (SMOTE) untuk mencegah overfitting.
 * **Output Dense Layer**: $3$ unit neuron dengan aktivasi $\text{Softmax}$ untuk menghasilkan probabilitas 3 kelas:
   $$P(y=k \mid x) = \frac{e^{z_k}}{\sum_{j=0}^{2} e^{z_j}}$$
-* **Optimizer & Loss**: Adam ($lr = 0,0002$), Loss: Categorical Cross-Entropy, Batch Size: $16$, Epochs: $15$ dengan Early Stopping (patience: 3).
+* **Optimizer & Loss**: Adam ($lr = 0,0002$), Loss: Sparse Categorical Cross-Entropy, Batch Size: $16$ (Baseline/CW/ROS/RUS) / $32$ (SMOTE), Epochs: $20$ dengan Early Stopping (patience: 3).
 
 ---
 
 ### 3.2 Detail Pelatihan Langkah Demi Langkah 5 Model LSTM
 
+*(Catatan keseragaman: evaluasi performa `Train` seluruh 5 model LSTM diukur secara seragam menggunakan bobot `.pkl` pada himpunan data latih murni $n=6.226$ agar *Generalization Gap* terukur secara adil.)*
+
 #### Model 1: LSTM Natural Baseline (Imbalance)
 * **Metodologi**: Model dilatih langsung pada data latih empiris alami ($3.374$ Negatif, $1.087$ Netral, $1.765$ Positif) tanpa modifikasi loss maupun data.
 * **Mekanisme Matematis**: Gradien loss function murni memprioritaskan pengurangan galat total sampel:
   $$\mathcal{L}_{CE} = -\frac{1}{N} \sum_{i=1}^{N} \sum_{k=0}^{2} y_{i,k} \log(\hat{y}_{i,k})$$
-* **Perilaku Model**: Model mudah mencapai **Akurasi 70,92%**, namun menderita **Majority Collapse** pada kelas Netral dengan Recall hanya **28,81%**. Model cenderung mengklasifikasikan kelas Netral ke dalam kelas Negatif.
+* **Perilaku Model**: Model mencatat **Akurasi Uji 71,97%** (Macro F1 **61,91%**), namun menderita **Majority Collapse** pada kelas Netral dengan Recall hanya **27,15%**. Model cenderung mengklasifikasikan kelas Netral ke dalam kelas mayoritas.
 
 #### Model 2: LSTM + Cost-Sensitive Class Weighting (CW)
 * **Metodologi**: Tanpa mengubah jumlah sampel data, loss function dimodifikasi dengan memberi penalti lebih berat jika model salah memprediksi kelas minoritas Netral.
@@ -146,22 +148,22 @@ LSTM dirancang oleh Hochreiter & Schmidhuber untuk mengatasi masalah *Vanishing 
   * $w_{\text{netral}}  = \frac{6226}{3 \cdot 1087} = \mathbf{1,91}$ *(Penalti 3,1x lipat lebih tinggi dari kelas negatif!)*
 * **Loss Function Terbobot**:
   $$\mathcal{L}_{WCE} = -\frac{1}{N} \sum_{i=1}^{N} w_{y_i} \sum_{k=0}^{2} y_{i,k} \log(\hat{y}_{i,k})$$
-* **Hasil**: Gradien terdorong untuk memperbaiki batas keputusan Netral. Recall Netral melonjak dari $28,81\%$ ke **$40,40\%$ (+11,59%)** dengan Akurasi $71,68\%$ dan F1 $64,60\%$.
+* **Hasil**: Gradien terdorong untuk memperbaiki batas keputusan Netral. Recall Netral naik dari $27,15\%$ ke **$31,13\%$ (+3,98%)** dengan Akurasi **$71,79\%$** dan Macro F1 **$62,53\%$**.
 
 #### Model 3: LSTM + Random Over-Sampling (ROS)
 * **Metodologi**: Melakukan duplikasi acak pada sampel data latih kelas minoritas (Netral dan Positif) hingga menyamai jumlah kelas mayoritas ($3.374$ sampel per kelas, Total $N_{\text{train}} = 10.122$).
 * **Mekanisme**: Indeks sampel kelas minoritas disampling dengan pengembalian (*sampling with replacement*).
-* **Hasil & Gejala**: Recall Netral melonjak ke **$48,68\%$** (tertinggi di keluarga LSTM). Namun, LSTM mengalami gejala **Overfitting Memorization**: cel memori LSTM menghafal duplikasi token sekuensial yang identik, ditandai dengan **Generalization Gap F1 yang membengkak hingga +27,54%** (Train F1 $92,44\%$ vs Test F1 $64,89\%$).
+* **Hasil & Gejala**: Recall Netral naik ke **$35,10\%$** dengan Macro F1 tertinggi di keluarga LSTM (**$63,16\%$**, Akurasi $70,46\%$). Namun, LSTM mengalami gejala **Overfitting Memorization**: sel memori LSTM menghafal duplikasi token sekuensial yang identik, ditandai dengan **Generalization Gap F1 yang membengkak hingga +21,94%** (Train F1 $85,10\%$ vs Test F1 $63,16\%$).
 
 #### Model 4: LSTM + Random Under-Sampling (RUS)
 * **Metodologi**: Memangkas secara acak sampel kelas mayoritas (Negatif dan Positif) hingga sejajar dengan kelas terkecil Netral ($1.087$ sampel per kelas, Total $N_{\text{train}} = 3.261$).
 * **Mekanisme**: Membuang lebih dari 47% data latih mayoritas (*downsampling without replacement*).
-* **Hasil & Gejala**: Terjadi **Information Loss Malapetaka**. Ribuan variasi leksikon kosakata banjir hilang dari kamus pelatihan, menyebabkan model mengalami *under-training*. Akurasi global anjlok drastis ke **$53,06\%$** dan Macro F1 hancur ke **$52,72\%$**.
+* **Hasil & Gejala**: Terjadi **Information Loss Malapetaka**. Ribuan variasi leksikon kosakata banjir hilang dari kamus pelatihan, menyebabkan model mengalami *under-training*. Akurasi global anjlok drastis ke **$54,45\%$** dan Macro F1 turun ke **$53,43\%$** (meski Recall Netral naik ke $51,66\%$).
 
 #### Model 5: LSTM + SMOTE (Synthetic Minority Over-sampling Technique)
 * **Metodologi**: Membangkitkan vektor fitur sintetis kelas minoritas melalui interpolasi linier terhadap $k$-nearest neighbors ($k=5$):
   $$x_{\text{sintetis}} = x_i + \lambda \cdot (x_{zi} - x_i), \quad \lambda \sim U(0, 1)$$
-* **Akar Kegagalan Ilmiah (*The Discrete Corruption*)**: SMOTE dirancang secara matematis untuk fitur numerik kontinu (seperti tinggi badan atau harga). Ketika diterapkan pada **vektor integer ID kata diskrit** (misal: ID 45 = "banjir", ID 80 = "perahu"), interpolasi menghasilkan angka pecahan (misal: $58.37$) yang jika dibulatkan menjadi ID kata lain yang sama sekali tidak berhubungan (misal: ID 58 = "makan"). Akibatnya, tata bahasa kalimat rusak total dan model hanya mencatat F1 **$57,37\%$**.
+* **Akar Kegagalan Ilmiah (*The Discrete Corruption*)**: SMOTE dirancang secara matematis untuk fitur numerik kontinu (seperti tinggi badan atau harga). Ketika diterapkan pada **vektor integer ID kata diskrit** (misal: ID 45 = "banjir", ID 80 = "perahu"), interpolasi menghasilkan angka pecahan (misal: $58.37$) yang jika dibulatkan menjadi ID kata lain yang sama sekali tidak berhubungan (misal: ID 58 = "makan"). Akibatnya, tata bahasa kalimat rusak total dan model hanya mencatat Akurasi **$63,87\%$** serta Macro F1 **$53,54\%$**.
 
 ---
 
@@ -247,7 +249,7 @@ Bobot Asli W_0 (d x k)         ▼
 * **Landasan Teori**: Donahue et al. (2020) membuktikan bahwa model bahasa umum (*general-domain*) akan mengalami lonjakan pemahaman jika diadaptasikan terlebih dahulu pada domain spesifik melalui tugas pra-latih kedua tanpa supervisi (*Masked Language Modeling*).
 
 ```
-   Korpus Leksikon Bencana Banjir Sumatra (8.648 tweet tanpa label)
+   Korpus Partisi Latih Banjir Sumatra (6.226 tweet tanpa label; zero leakage)
                                 │
                                 ▼
   [TAHAP 1: ADAPTASI DOMAIN DENGAN MASKED LANGUAGE MODELING (MLM)]
@@ -354,9 +356,9 @@ $$W_{\text{cal}} = [1,0, \quad \mathbf{1,5}, \quad 1,0]$$
 
 Jika klien atau penguji menanyakan hal-hal teknis berikut, gunakan argumen berbasis data ini:
 
-#### Q1: "Mengapa akurasi LSTM Baseline (70,92%) lebih tinggi daripada LSTM RUS (53,06%) dan SMOTE (64,39%)? Bukankah teknik penyeimbang seharusnya meningkatkan akurasi?"
+#### Q1: "Mengapa akurasi LSTM Baseline (71,97%) lebih tinggi daripada LSTM RUS (54,45%) dan SMOTE (63,87%)? Bukankah teknik penyeimbang seharusnya meningkatkan akurasi?"
 > **Jawaban Telak**:
-> *"Ini adalah fenomena klasik **Accuracy Paradox** pada data tidak seimbang. Karena data uji didominasi kelas mayoritas (82%), model baseline yang bias mayoritas mudah meraih akurasi semu dengan menebak mayoritas, tetapi Recall Netral-nya hancur ke 28,81% (Majority Collapse). Teknik penyeimbang seperti Class Weight dan ROS berhasil menyelamatkan kelas minoritas hingga Recall naik ke 40,40% dan 48,68%, yang tercermin pada kenaikan Macro F1 dari 61,56% ke 64,89%."*
+> *"Ini adalah fenomena klasik **Accuracy Paradox** pada data tidak seimbang. Karena data uji didominasi kelas mayoritas (~82,5%), model baseline yang bias mayoritas meraih akurasi global 71,97% dengan menebak mayoritas, tetapi Recall Netral-nya rendah di 27,15% (Majority Collapse). Teknik penyeimbang seperti Class Weight dan ROS menaikkan penyelamatan kelas minoritas hingga Recall naik ke 31,13% dan 35,10%, yang tercermin pada kenaikan Macro F1 dari 61,91% ke 62,53% dan 63,16%."*
 
 #### Q2: "Mengapa SMOTE gagal pada LSTM tetapi berhasil pada IndoBERTweet?"
 > **Jawaban Telak**:

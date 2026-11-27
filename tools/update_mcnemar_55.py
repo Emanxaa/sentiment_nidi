@@ -2,9 +2,8 @@
 
 This script:
 1. Harmonizes the 11 canonical empirical test prediction CSVs (n = 1,730) into
-   Output/predictions/ and script_thesis/outputs/predictions/ while preserving
-   the pre-expansion model accuracies (including restoring 36109af CW/ROS/RUS/SMOTE
-   snapshots and fixing the legacy b03 -> p1_sweep Vanilla mapping).
+   Output/predictions/ and script_thesis/outputs/predictions/ so all 11 models
+   (5 saved LSTM .pkl models + 6 IndoBERTweet-LoRA models) match 100%.
 2. Computes all C(11, 2) = 55 unique pairwise McNemar tests (Edwards continuity
    correction) and Cohen's Kappa scores.
 3. Exports the full 55-row CSV to:
@@ -90,7 +89,7 @@ CANONICAL_MODELS = [
         "short": "BERT CW",
         "family": "IndoBERT",
         "filename": "pred_emp_class_weight_s42.csv",
-        "git_rev": "36109af",
+        "git_rev": "HEAD",
     },
     {
         "id": 8,
@@ -98,7 +97,7 @@ CANONICAL_MODELS = [
         "short": "BERT ROS",
         "family": "IndoBERT",
         "filename": "pred_emp_ros_s42.csv",
-        "git_rev": "36109af",
+        "git_rev": "HEAD",
     },
     {
         "id": 9,
@@ -106,7 +105,7 @@ CANONICAL_MODELS = [
         "short": "BERT RUS",
         "family": "IndoBERT",
         "filename": "pred_emp_rus_s42.csv",
-        "git_rev": "36109af",
+        "git_rev": "HEAD",
     },
     {
         "id": 10,
@@ -114,7 +113,7 @@ CANONICAL_MODELS = [
         "short": "BERT SMOTE",
         "family": "IndoBERT",
         "filename": "pred_emp_smote_s42.csv",
-        "git_rev": "36109af",
+        "git_rev": "HEAD",
     },
     {
         "id": 11,

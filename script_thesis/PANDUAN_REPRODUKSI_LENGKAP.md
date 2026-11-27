@@ -42,7 +42,7 @@ sentiment_nidi/
 │   │   └── data_clean_final.csv # [DATA V2] DATA UTAMA BERSIH (8.648 baris)
 │   └── simulated/               # Dataset skenario simulasi (111, 631, 811)
 ├── kamus/
-│   └── colloquial-indonesian-lexicon.csv # Kamus 4.334 leksikon slang bahasa Indonesia
+│   └── colloquial-indonesian-lexicon.csv # Kamus slang Indonesia (15.006 entri / 4.331 kata unik)
 ├── Output/
 │   ├── saved_models/            # File model tersimpan (Pickle & LoRA Adapter)
 │   ├── metrics/                 # JSON metrik master (experiment_metrics_summary.json)
@@ -61,11 +61,11 @@ Seluruh metrik berikut dimuat secara dinamis dari [`Output/predictions/tabel_kom
 
 | No | Model | Strategi Balancing | Arsitektur / Backbone | Hiperparameter | Train Acc (%) | Test Acc (%) | Macro Precision (%) | Macro Recall (%) | Macro F1 (%) | Generalization Gap Acc (%) | Recall Netral (%) |
 |:---:|:---|:---|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1 | **LSTM Baseline** | Natural Baseline (Imbalance) | `Embedding(128) + LSTM(32)` | lr: 0.0002, bs: 16, drop: 0.2 | 81.32% | **70.92%** | 61.65% | 61.69% | **61.56%** | +10.40% | 28.81% |
-| 2 | **LSTM Class Weight** | Class Weight (Cost-Sensitive) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 88.48% | **71.68%** | 64.88% | 64.35% | **64.60%** | +16.81% | 40.40% |
-| 3 | **LSTM ROS** | Random Over-Sampling (ROS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 92.46% | **70.06%** | 64.38% | 65.62% | **64.89%** | +22.40% | 48.68% |
-| 4 | **LSTM RUS** | Random Under-Sampling (RUS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 70.59% | **53.06%** | 57.34% | 56.95% | **52.72%** | +17.53% | 56.62% |
-| 5 | **LSTM SMOTE** | SMOTE (Sequence Feature) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 32, drop: 0.3 | 65.03% | **64.39%** | 61.05% | 57.07% | **57.37%** | +0.63% | 43.71% |
+| 1 | **LSTM Baseline** | Natural Baseline (Imbalance) | `Embedding(128) + LSTM(32)` | lr: 0.0002, bs: 16, drop: 0.2 | 79.12% | **71.97%** | 62.95% | 61.70% | **61.91%** | +7.15% | 27.15% |
+| 2 | **LSTM Class Weight** | Class Weight (Cost-Sensitive) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 83.46% | **71.79%** | 64.79% | 61.43% | **62.53%** | +11.66% | 31.13% |
+| 3 | **LSTM ROS** | Random Over-Sampling (ROS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 87.07% | **70.46%** | 63.90% | 63.15% | **63.16%** | +16.61% | 35.10% |
+| 4 | **LSTM RUS** | Random Under-Sampling (RUS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 60.52% | **54.45%** | 56.36% | 56.88% | **53.43%** | +6.07% | 51.66% |
+| 5 | **LSTM SMOTE** | SMOTE (Sequence Feature) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 32, drop: 0.3 | 68.98% | **63.87%** | 59.42% | 52.77% | **53.54%** | +5.11% | 32.12% |
 | 6 | **IndoBERTweet-LoRA** | Natural Baseline | `indolem/indobertweet-base` | r: 16, a: 32, lr: 2e-4, ep: 8 | 84.15% | **77.98%** | 73.18% | 74.88% | **73.90%** | +6.17% | 61.26% |
 | 7 | **IndoBERTweet-LoRA CW** | Class Weight (Cost-Sensitive) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 85.20% | **76.30%** | 72.35% | 75.03% | **73.10%** | +8.90% | **69.21%** |
 | 8 | **IndoBERTweet-LoRA ROS** | Random Over-Sampling (ROS) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 89.45% | **77.57%** | 73.06% | 75.22% | **73.93%** | +11.88% | **64.57%** |
@@ -77,22 +77,22 @@ Seluruh metrik berikut dimuat secara dinamis dari [`Output/predictions/tabel_kom
 
 ## 🔬 4. Temuan Ilmiah Utama & Pembahasan Naskah Bab IV Tesis
 
-### A. Mengapa Akurasi LSTM Baseline (70,92%) Lebih Tinggi dari RUS (53,06%) dan SMOTE (64,39%)?
+### A. Mengapa Akurasi LSTM Baseline (71,97%) Lebih Tinggi dari RUS (54,45%) dan SMOTE (63,87%)?
 1. **The Accuracy Paradox (Ilusi Akurasi)**:
-   - Pada korpus tweet banjir ini, kelas mayoritas (Positif & Negatif) mencakup $\approx 82\%$ data uji. Model baseline yang memprediksi mayoritas secara alami akan mencetak akurasi global tinggi, namun menderita **Majority Collapse** (Recall Netral hanya **28,81%**).
+   - Pada korpus tweet banjir ini, kelas mayoritas (Negatif & Positif) mencakup $\approx 82,5\%$ data uji. Model baseline yang memprediksi mayoritas akan mencetak akurasi global 71,97%, namun menderita **Majority Collapse** (Recall Netral hanya **27,15%**).
 2. **Information Loss pada RUS**:
-   - Pemangkasan lebih dari 45% data mayoritas membuang ribuan variasi kata penting dalam konteks banjir lokal, menyebabkan akurasi anjlok drastis ke **53,06%**.
+   - Pemangkasan lebih dari 45% data mayoritas membuang ribuan variasi kata penting dalam konteks banjir lokal, menyebabkan akurasi anjlok drastis ke **54,45%** (Macro F1 **53,43%**).
 3. **Discrete Token Corruption pada SMOTE**:
-   - Interpolasi linier SMOTE yang didesain untuk fitur kontinu menghasilkan *pseudo-tokens* acak tanpa arti semantik pada ruang integer kata diskrit, merusak mekanisme gerbang memori LSTM ke **64,39%**.
+   - Interpolasi linier SMOTE yang didesain untuk fitur kontinu menghasilkan *pseudo-tokens* acak tanpa arti semantik pada ruang integer kata diskrit, menurunkan akurasi ke **63,87%** (Macro F1 **53,54%**).
 4. **Penyelamatan Nyata Kelas Minoritas**:
-   - Teknik balancing berhasil menyelamatkan kelas minoritas Netral: Recall Netral melonjak dari **28,81% (Baseline)** ke **40,40% (Class Weight)** dan **48,68% (ROS)**.
+   - Teknik balancing berhasil menyelamatkan kelas minoritas Netral: Recall Netral naik dari **27,15% (Baseline)** ke **31,13% (Class Weight)** dan **35,10% (ROS)** dengan kenaikan Macro F1 ke 62,53% dan 63,16%.
 
 ### B. Superioritas Transformer vs LSTM
-* Model berbasis Transformer IndoBERTweet mengungguli varian LSTM terbaik dengan lonjakan akurasi signifikan (**+9,14%** dari 70,92% ke 80,06%) dan lonjakan Macro F1 **+13,05%** (dari 61,56% ke 74,61%).
+* Model berbasis Transformer **TAPT IndoBERTweet-LoRA** mengungguli **LSTM Baseline** dengan lonjakan akurasi signifikan (**+8,09%** dari 71,97% ke 80,06%) dan lonjakan Macro F1 **+12,70%** (dari 61,91% ke 74,61%).
 * Mekanisme *Bidirectional Self-Attention* mampu mengurai ungkapan sarkasme, singkatan bahasa gaul, dan struktur kalimat informal Twitter tanpa kehilangan informasi konteks panjang.
 
 ### C. Efektivitas Task-Adaptive Pretraining (TAPT)
-* Pretraining lanjutan tanpa supervisi (*Masked Language Modeling* 3 epoch) pada korpus banjir berhasil mengadaptasi model pada istilah teknis kebencanaan lokal Sumatra, mendorong akurasi menembus batas psikologis 80% (**80,06%**).
+* Pretraining lanjutan tanpa supervisi (*Masked Language Modeling* 3 epoch) pada **6.226** tweet partisi latih (*zero leakage*) berhasil mengadaptasi model pada istilah teknis kebencanaan lokal Sumatra, mendorong akurasi menembus batas psikologis 80% (**80,06%**).
 
 ---
 

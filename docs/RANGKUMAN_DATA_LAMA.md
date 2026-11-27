@@ -75,7 +75,7 @@ Skenario simulasi dibentuk **hanya dari partisi data latih** (`df_train`, n=6.91
 
 ## 4. Hasil IndoBERTweet-LoRA — 6 Skenario Lengkap
 
-**Arsitektur**: `indolem/indobertweet-base-uncased` + LoRA ($r=16, lpha=32, 	ext{dropout}=0.3$, target modules: query, value)  
+**Arsitektur**: `indolem/indobertweet-base-uncased` + LoRA ($r=16, \alpha=32, \text{dropout}=0.3$, target modules: query, value)  
 **Optimizer**: AdamW lr=0.0002, wd=0.01 | Batch=16 | Epochs=5  
 **Notebook Referensi**: [`notebooks/04_legacy_model_indobertweet_lora.ipynb`](file:///d:/DATA%20SCIENCE/jokiidin/Thesis-LSTM-IndoBERT/notebooks/04_legacy_model_indobertweet_lora.ipynb)  
 **Kaggle Kernel**: `emanuelembuaijdak/baseline-b03-indobert` (Status: COMPLETE, GPU Tesla T4)  

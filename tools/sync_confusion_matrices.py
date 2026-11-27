@@ -41,11 +41,11 @@ class ModelCMSpec:
 
 
 MODEL_CM_SPECS: tuple[ModelCMSpec, ...] = (
-    ModelCMSpec(1, "02_lstm_imbalance.ipynb", 16, "cm_02_lstm_baseline.png", "01. LSTM Baseline", "70.92%", "61.56%"),
-    ModelCMSpec(2, "03_lstm_class_weight.ipynb", 16, "cm_03_lstm_class_weight.png", "02. LSTM Class Weight", "71.68%", "64.60%"),
-    ModelCMSpec(3, "04_lstm_oversampling.ipynb", 16, "cm_04_lstm_oversampling.png", "03. LSTM ROS", "70.06%", "64.89%"),
-    ModelCMSpec(4, "05_lstm_undersampling.ipynb", 16, "cm_05_lstm_undersampling.png", "04. LSTM RUS", "53.06%", "52.72%"),
-    ModelCMSpec(5, "06_lstm_smote.ipynb", 16, "cm_06_lstm_smote.png", "05. LSTM SMOTE", "64.39%", "57.37%"),
+    ModelCMSpec(1, "02_lstm_imbalance.ipynb", 16, "cm_02_lstm_baseline.png", "01. LSTM Baseline", "71.97%", "61.91%"),
+    ModelCMSpec(2, "03_lstm_class_weight.ipynb", 16, "cm_03_lstm_class_weight.png", "02. LSTM Class Weight", "71.79%", "62.53%"),
+    ModelCMSpec(3, "04_lstm_oversampling.ipynb", 16, "cm_04_lstm_oversampling.png", "03. LSTM ROS", "70.46%", "63.16%"),
+    ModelCMSpec(4, "05_lstm_undersampling.ipynb", 16, "cm_05_lstm_undersampling.png", "04. LSTM RUS", "54.45%", "53.43%"),
+    ModelCMSpec(5, "06_lstm_smote.ipynb", 16, "cm_06_lstm_smote.png", "05. LSTM SMOTE", "63.87%", "53.54%"),
     ModelCMSpec(6, "07_indobert_lora.ipynb", 14, "cm_07_indobert_lora.png", "06. IndoBERT-LoRA Vanilla", "77.98%", "73.90%"),
     ModelCMSpec(7, "08_indobert_class_weight.ipynb", 14, "cm_08_indobert_class_weight.png", "07. IndoBERT-LoRA CW", "76.30%", "73.10%"),
     ModelCMSpec(8, "09_indobert_oversampling.ipynb", 14, "cm_09_indobert_oversampling.png", "08. IndoBERT-LoRA ROS", "77.57%", "73.93%"),
@@ -136,8 +136,8 @@ def _draw_summary_card(draw: ImageDraw.ImageDraw, x0: int, y0: int, card_w: int,
         ("  -> Accuracy 80.06% | Macro F1 74.61%", True, "#0F766E"),
         ("• Recall Netral Tertinggi : IndoBERT-LoRA RUS (69.54%)", False, "#1D4ED8"),
         ("• IndoBERT Vanilla (Base) : 77.98% Acc | 73.90% F1", False, "#334155"),
-        ("• LSTM Terbaik (CW)       : 71.68% Acc | 64.60% F1", False, "#334155"),
-        ("• LSTM ROS (Max F1 LSTM)  : 70.06% Acc | 64.89% F1", False, "#334155"),
+        ("• LSTM Best Acc (Baseline): 71.97% Acc | 61.91% F1", False, "#334155"),
+        ("• LSTM Best F1 (ROS)      : 70.46% Acc | 63.16% F1", False, "#334155"),
         ("• Uji Signifikansi McNemar: 55 pasang (47 sig, 8 non-sig)", False, "#334155"),
     ]
     cursor_y = y0 + 104

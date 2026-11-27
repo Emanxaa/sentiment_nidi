@@ -24,7 +24,7 @@ Semua gambar visualisasi utama tersimpan di dalam notebook atau folder gambar:
 
 | Nomor Gambar di Word | Keterangan Gambar | Lokasi File Gambar di `script_thesis/` |
 | :--- | :--- | :--- |
-| **Gambar 4.1** | Visualisasi WordCloud 4 Panel (Keseluruhan, Positif, Negatif, Netral) | Dihasilkan oleh `01_data_processing.ipynb` |
+| **Gambar 4.1** | Visualisasi WordCloud 4 Panel (Keseluruhan, Positif, Negatif, Netral) | `outputs/figures/wordcloud_keseluruhan.png` & `wordcloud_per_kelas.png` (`01_data_processing.ipynb`) |
 | **Gambar 4.2** | Confusion Matrix LSTM Baseline (Natural Imbalance) | `outputs/figures/cm_02_lstm_baseline.png` (`02_lstm_imbalance.ipynb`) |
 | **Gambar 4.3** | Confusion Matrix LSTM Class Weighting | `outputs/figures/cm_03_lstm_class_weight.png` (`03_lstm_class_weight.ipynb`) |
 | **Gambar 4.4** | Confusion Matrix LSTM Random Oversampling (ROS) | `outputs/figures/cm_04_lstm_oversampling.png` (`04_lstm_oversampling.ipynb`) |
@@ -40,9 +40,9 @@ Semua gambar visualisasi utama tersimpan di dalam notebook atau folder gambar:
 ## 3. Panduan Jawaban Cepat Saat Sidang / Bimbingan Dosen
 
 1. **Ketika dosen bertanya mengenai proses pembersihan data**:
-   Tunjukkan Notebook `01_data_processing.ipynb`. Jelaskan bahwa pembersihan artefak UI & penanganan teks terpotong, pembersihan regex, normalisasi slang leksikon 4.334 kata, dan konversi emoticon dilakukan secara non-destruktif dengan kunci `seed=42`.
-2. **Ketika dosen bertanya mengapa akurasi Baseline LSTM (70,92%) lebih tinggi dari RUS (53,06%) dan SMOTE (64,39%)**:
-   Jelaskan fenomena *The Accuracy Paradox*: Data didominasi kelas mayoritas (82% Positif/Negatif). Model baseline yang bias mayoritas mudah meraih akurasi tinggi tetapi mengalami *Majority Collapse* (Recall Netral hanya 28,81%). RUS membuang >45% data sehingga terjadi *information loss*, sedangkan SMOTE merusak tata bahasa dengan token sintetis semu. Tujuan penyeimbangan adalah menyelamatkan kelas minoritas (Recall Netral naik tajam ke 40,40% pada Class Weight dan 48,68% pada ROS).
+   Tunjukkan Notebook `01_data_processing.ipynb`. Jelaskan bahwa pembersihan artefak UI & penanganan teks terpotong, pembersihan regex, normalisasi slang leksikon (`kamus/colloquial-indonesian-lexicon.csv`: 15.006 entri pemetaan / 4.331 kata unik), dan konversi emoticon dilakukan secara non-destruktif dengan kunci `seed=42`.
+2. **Ketika dosen bertanya mengapa akurasi Baseline LSTM (71,97%) lebih tinggi dari RUS (54,45%) dan SMOTE (63,87%)**:
+   Jelaskan fenomena *The Accuracy Paradox*: Data didominasi kelas mayoritas (~82,5% Positif/Negatif). Model baseline yang bias mayoritas mudah meraih akurasi tinggi tetapi mengalami *Majority Collapse* (Recall Netral hanya 27,15%). RUS membuang >45% data sehingga terjadi *information loss*, sedangkan SMOTE merusak tata bahasa dengan token sintetis semu. Tujuan penyeimbangan adalah menyelamatkan kelas minoritas (Recall Netral naik ke 31,13% pada Class Weight dan 35,10% pada ROS, dengan Macro F1 naik ke 62,53% dan 63,16%).
 3. **Ketika dosen bertanya model mana yang terbaik**:
    Tunjukkan Notebook `12_tapt_indobert_lora.ipynb` dan Notebook `13_summary_model.ipynb`. Jelaskan bahwa **TAPT IndoBERTweet-LoRA** adalah juara terbaik mutlak dengan **Akurasi 80,06%** dan **Macro F1 74,61%** berkat adaptasi kosakata kebencanaan via MLM 3 epoch.
 4. **Ketika dosen bertanya apakah keunggulan Transformer signifikan secara statistik**:

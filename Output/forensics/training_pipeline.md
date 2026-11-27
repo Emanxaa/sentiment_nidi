@@ -11,7 +11,7 @@
 | :--- | :--- | :--- | :---: |
 | **Base Model** | `indolem/indobertweet-base-uncased` | `indolem/indobertweet-base-uncased` | Identical |
 | **Base Dropout** | `hidden_dropout_prob=0.3`, `attention_probs_dropout_prob=0.3` | `0.1` (HuggingFace Default) | Moderate |
-| **PEFT LoRA Config** | $r=16, lpha=32, 	ext{dropout}=0.3$ | $r=8, lpha=16, 	ext{dropout}=0.05$ | Moderate |
+| **PEFT LoRA Config** | $r=16, \alpha=32, \text{dropout}=0.3$ | $r=8, \alpha=16, \text{dropout}=0.05$ | Moderate |
 | **Optimizer** | AdamW (`weight_decay=0.01`) | AdamW (`weight_decay=0.01`) | Identical |
 | **Learning Rate** | `0.0002` (`2e-4`) | `0.0002` (`2e-4`) | Identical |
 | **Batch Size** | `16` | `16` | Identical |

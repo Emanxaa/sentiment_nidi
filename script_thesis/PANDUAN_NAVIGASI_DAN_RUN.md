@@ -14,7 +14,7 @@ Gunakan tabel direktori ini untuk langsung menemukan apa yang Anda butuhkan tanp
 | **Melihat Hasil Final Tesis & Pemenang Model** | [`SUMMARY_MODEL.md`](SUMMARY_MODEL.md) atau [`13_summary_model.ipynb`](13_summary_model.ipynb) | Tabel master metrik 11 model, visualisasi komparasi 4-panel empiris, 3-panel simulasi, uji McNemar lengkap 55 pasang ($\binom{11}{2}$, 47/55 signifikan), dan Cohen's Kappa. |
 | **Melihat Penjelasan Detail Bab IV (Hasil & Pembahasan)** | [`draft_thesis/BAB_4_HASIL_DAN_PEMBAHASAN.md`](draft_thesis/BAB_4_HASIL_DAN_PEMBAHASAN.md) | Draf lengkap Bab IV siap salin ke Word, memuat Tabel 4.1 s.d. 4.3, analisis *Accuracy Paradox*, *Majority Collapse*, dan kegagalan SMOTE/RUS. |
 | **Melihat Rumus Matematis & Metodologi Bab III** | [`draft_thesis/BAB_3_METODOLOGI_PENELITIAN.md`](draft_thesis/BAB_3_METODOLOGI_PENELITIAN.md) | Formulasi matematika sel LSTM, Class Weight, SMOTE, LoRA ($W = W_0 + \frac{\alpha}{r}BA$), TAPT MLM, dan partisi 72:8:20 bebas leakage. |
-| **Memahami Pembersihan Data & Beda Data v1 vs v2** | [`data/README.md`](data/README.md) & [`01_data_processing.ipynb`](01_data_processing.ipynb) | Penjelasan pipeline Data-Centric AI (LLM completion, regex cleaning, slang normalization 4.334 leksikon) $\rightarrow$ `data_clean_final.csv`. |
+| **Memahami Pembersihan Data & Beda Data v1 vs v2** | [`data/README.md`](data/README.md) & [`01_data_processing.ipynb`](01_data_processing.ipynb) | Penjelasan pipeline Data-Centric AI (perbaikan teks terpotong, regex cleaning, slang normalization 15.006 entri / 4.331 kata unik) $\rightarrow$ `data_clean_final.csv`. |
 | **Mengecek Performa & Uji Simulasi Setiap Model** | Notebooks [`02`](02_lstm_imbalance.ipynb) s.d. [`12`](12_tapt_indobert_lora.ipynb) | Masing-masing memuat evaluasi data alami (Train vs Test) dan evaluasi ketahanan pada 3 skenario simulasi (1:1:1, 6:3:1, 8:1:1). |
 | **Menjalankan Ulang Notebook di Laptop Sendiri (CPU)** | Lihat **Bab 3 Panduan Ini** (di bawah) | Panduan langkah-demi-langkah setup virtual environment dan menjalankan notebook `01` s.d. `06` serta `13`. |
 | **Menjalankan Ulang Model Transformer di Kaggle (GPU)** | Lihat **Bab 4 Panduan Ini** (di bawah) | Panduan langkah-demi-langkah upload dataset ke Kaggle, aktivasi GPU T4 x2, dan menjalankan notebook `07` s.d. `12`. |
@@ -52,7 +52,7 @@ script_thesis/
 │   ├── README.md                      # Dokumentasi pembeda Data v1 vs Data v2
 │   ├── data_clean_final.csv           # DATASET RESMI FINAL (8.648 baris)
 │   ├── data_preprocessed_with_emoticon.csv # [DATA V1] Rujukan historis
-│   ├── colloquial-indonesian-lexicon.csv   # Kamus 4.334 slang Indonesia
+│   ├── colloquial-indonesian-lexicon.csv   # Kamus slang Indonesia (15.006 entri / 4.331 kata unik)
 │   ├── train.csv, validation.csv, test.csv # Partisi data siap pakai
 │   └── scenario_111.csv, scenario_631.csv, scenario_811.csv # Dataset 3 simulasi
 │
@@ -157,27 +157,28 @@ Eksperimen ini dirancang secara taat asas mengikuti metodologi naskah tesis:
 
 ### A. Ruang Parameter Grid Search Model LSTM (Notebook 02 - 06)
 Setiap varian LSTM dieksplorasi secara sistematis melalui *Grid Search Validation*:
-- **Jumlah Unit LSTM**: $32$ dan $64$ unit.
-- **Dropout Rate**: $0.2$ dan $0.3$.
-- **Learning Rate**: $0.001$ dan $0.0002$ (Optimizer Adam).
-- **Batch Size**: $16$ dan $32$.
-- **Kapasitas Embedding**: Dimensi 128, panjang sekuens maksimal 100 token.
+- **Jumlah Unit LSTM**: $32$ dan $64$ unit ($32$ Baseline; $64$ CW/ROS/RUS/SMOTE).
+- **Dropout Rate**: $0.2$ (Baseline/CW/ROS/RUS) dan $0.3$ (SMOTE).
+- **Learning Rate**: `5e-5, 1e-4, 2e-4` (pemenang $0.0002$, Optimizer Adam).
+- **Batch Size**: $16$ dan $32$ ($16$ Baseline/CW/ROS/RUS; $32$ SMOTE).
+- **Kapasitas Embedding**: Dimensi 128 (`vocab_size = 10.000`), panjang sekuens maksimal `50` token.
 - **Mekanisme Penyetop Awal (*Early Stopping*)**: Memantau `val_loss` dengan `patience=3` dan `restore_best_weights=True` untuk menjamin model tidak mengalami over-epoching.
 
 ### B. Konfigurasi Parameter IndoBERTweet-LoRA (Notebook 07 - 12)
-- **Model Dasar (*Backbone*)**: `indolem/indobertweet-base` (124M parameter).
+- **Model Dasar (*Backbone*)**: `indolem/indobertweet-base` (~124M parameter).
 - **LoRA Hyperparameters**:
-  - Rank ($r$): $16$ (Baseline) / $8$ (Balancing variants).
-  - LoRA Alpha ($\alpha$): $32$ (Baseline) / $16$ (Balancing variants).
+  - Rank ($r$): $16$ (Vanilla `07` & TAPT `12`) / $8$ (`08`–`10` CW/ROS/RUS; `11` menggunakan *LatentClassifierHead* 768-d beku).
+  - LoRA Alpha ($\alpha$): $32$ (Vanilla & TAPT) / $16$ (`08`–`10`).
   - Target Modules: Matriks proyeksi `query` dan `value` pada lapisan self-attention.
-  - LoRA Dropout: $0.1$ / $0.05$.
-- **Downstream Fine-Tuning**: Learning rate $2 \times 10^{-4}$, Linear warmup scheduler, Weight decay $0.01$, Maksimal 5–8 epoch.
+  - LoRA Dropout: $0.1$ (Vanilla & TAPT) / $0.05$ (`08`–`10`).
+  - `max_length`: $64$ (`07` P1 Sweep `t10` terbaik) / $128$ (`08`–`12`).
+- **Downstream Fine-Tuning**: Learning rate $2 \times 10^{-4}$, Linear warmup scheduler (`0.1`), Weight decay $0.01$, Maksimal `8` epoch (`07` & `12`) / `5` epoch (`08`–`11`).
 
 ### C. Konfigurasi Task-Adaptive Pretraining / TAPT (Notebook 12)
 - **Tujuan**: Memperkenalkan model pada leksikon slang dan terminologi kebencanaan banjir Sumatra sebelum klasifikasi.
 - **Metode**: Masked Language Modeling (MLM) dengan probabilitas penutupan token 15%.
-- **Durasi**: 3 epoch pada seluruh korpus Twitter banjir tanpa label target.
-- **Learning Rate MLM**: $5 \times 10^{-5}$ dengan AdamW.
+- **Durasi**: 3 epoch pada **6.226** tweet partisi latih (`train_df`) tanpa label (*zero leakage*).
+- **Learning Rate MLM**: $5 \times 10^{-5}$ (`batch_size = 16`, `max_length = 128`) dengan AdamW.
 
 ---
 
@@ -187,11 +188,11 @@ Setiap varian LSTM dieksplorasi secara sistematis melalui *Grid Search Validatio
 
 | No | Model | Strategi | Train Acc (%) | Test Acc (%) | Macro F1 (%) | Gap Acc (%) | Recall Netral (%) |
 |:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|
-| 1 | **LSTM Baseline** | Natural Baseline | 81.32% | **70.92%** | **61.56%** | +10.40% | 28.81% |
-| 2 | **LSTM Class Weight** | Cost-Sensitive Loss | 88.48% | **71.68%** | **64.60%** | +16.81% | 40.40% |
-| 3 | **LSTM ROS** | Random Over-Sampling | 92.46% | **70.06%** | **64.89%** | +22.40% | 48.68% |
-| 4 | **LSTM RUS** | Random Under-Sampling | 70.59% | **53.06%** | **52.72%** | +17.53% | 56.62% |
-| 5 | **LSTM SMOTE** | SMOTE Synthetic | 65.03% | **64.39%** | **57.37%** | +0.63% | 43.71% |
+| 1 | **LSTM Baseline** | Natural Baseline | 79.12% | **71.97%** | **61.91%** | +7.15% | 27.15% |
+| 2 | **LSTM Class Weight** | Cost-Sensitive Loss | 83.46% | **71.79%** | **62.53%** | +11.66% | 31.13% |
+| 3 | **LSTM ROS** | Random Over-Sampling | 87.07% | **70.46%** | **63.16%** | +16.61% | 35.10% |
+| 4 | **LSTM RUS** | Random Under-Sampling | 60.52% | **54.45%** | **53.43%** | +6.07% | 51.66% |
+| 5 | **LSTM SMOTE** | SMOTE Synthetic | 68.98% | **63.87%** | **53.54%** | +5.11% | 32.12% |
 | 6 | **IndoBERTweet-LoRA** | Vanilla LoRA Adapter | 84.15% | **77.98%** | **73.90%** | +6.17% | 61.26% |
 | 7 | **IndoBERTweet-LoRA CW** | Class Weight (Cost-Sensitive) | 85.20% | **76.30%** | **73.10%** | +8.90% | **69.21%** |
 | 8 | **IndoBERTweet-LoRA ROS** | Random Over-Sampling | 89.45% | **77.57%** | **73.93%** | +11.88% | **64.57%** |
@@ -219,6 +220,6 @@ Setiap varian LSTM dieksplorasi secara sistematis melalui *Grid Search Validatio
 
 ## 🏆 7. Tiga Kesimpulan Pokok Tesis
 
-1. **The Accuracy Paradox & Bahaya Imbalance**: Model baseline tanpa penyeimbangan tampak memiliki akurasi tinggi (70,92%), namun mengalami kelumpuhan total pada kelas minoritas (*Majority Collapse*, Recall Netral mendekati 0%).
+1. **The Accuracy Paradox & Bahaya Imbalance**: Model baseline tanpa penyeimbangan tampak memiliki akurasi tinggi (71,97%), namun mengalami kelumpuhan kelas minoritas (*Majority Collapse*, Recall Netral hanya 27,15%).
 2. **Kegagalan Teknik Resampling Klasik**: RUS gagal karena membuang 80% data (*vocabulary loss*), sedangkan SMOTE gagal karena interpolasi numerik merusak semantik token diskrit.
 3. **Kekebalan Mutlak Pretrained Transformer**: IndoBERTweet-LoRA dan TAPT terbukti kebal terhadap fenomena *Majority Collapse* tanpa membutuhkan manipulasi data buatan, menghasilkan akurasi tertinggi (**80,06%**), Macro F1 tertinggi (**74,61%**), dan stabilitas generalisasi terbaik (**gap < 7%**).

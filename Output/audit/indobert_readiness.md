@@ -51,7 +51,7 @@ To achieve architectural parity and operational readiness on Kaggle Tesla T4, th
    - HuggingFace `Dataset` wrapper accepting tokenized PyTorch tensors (`input_ids`, `attention_mask`, `labels`).
    - Zero-leakage tokenization pipeline using `indolem/indobertweet-base-uncased` with `max_length=128`, `padding="max_length"`, `truncation=True`.
 2. **`utils/bert_trainer.py`**:
-   - Factory for configuring PEFT `LoraConfig` ($r=16, lpha=32, 	ext{dropout}=0.1$, target `query,value`, classification head preservation).
+   - Factory for configuring PEFT `LoraConfig` ($r=16, \alpha=32, \text{dropout}=0.1$, target `query,value`, classification head preservation).
    - Integration with HuggingFace `Trainer` supporting mixed precision (`fp16=True`), evaluation logging, and early stopping.
 3. **`utils/bert_evaluator.py`**:
    - Multi-split inference handler evaluating Train (6,226), Validation (692), and Test (1,730) splits with best checkpoint restoration.

@@ -46,15 +46,15 @@
 <tr>
 <td style="text-align:left"><strong>Negatif</strong></td>
 <td style="text-align:center">0</td>
-<td style="text-align:center">4.687</td>
-<td style="text-align:center">54,20%</td>
+<td style="text-align:center">4.686</td>
+<td style="text-align:center">54,19%</td>
 <td style="text-align:left">Keluhan korban banjir, kritik infrastruktur drainase rusak, kepanikan air naik</td>
 </tr>
 <tr>
 <td style="text-align:left"><strong>Positif</strong></td>
 <td style="text-align:center">2</td>
-<td style="text-align:center">2.451</td>
-<td style="text-align:center">28,34%</td>
+<td style="text-align:center">2.452</td>
+<td style="text-align:center">28,35%</td>
 <td style="text-align:left">Bantuan logistik tiba, rasa syukur air surut, apresiasi kinerja relawan/SAR</td>
 </tr>
 <tr>
@@ -73,7 +73,7 @@
 </tr>
 </tbody>
 </table>
-<p>Distribusi menunjukkan fenomena ketimpangan kelas alami (<em>natural class imbalance</em>), di mana sentimen <strong>Negatif</strong> mendominasi lebih dari separuh data (54,20%), sementara kelas <strong>Netral</strong> merupakan kelas minoritas terkecil (17,46%). Kondisi ini mencerminkan karakteristik riil komunikasi media sosial di saat bencana, di mana masyarakat lebih terdorong mengekspresikan keluhan dan penderitaan daripada informasi faktual netral.</p>
+<p>Distribusi menunjukkan fenomena ketimpangan kelas alami (<em>natural class imbalance</em>), di mana sentimen <strong>Negatif</strong> mendominasi lebih dari separuh data (54,19%), sementara kelas <strong>Netral</strong> merupakan kelas minoritas terkecil (17,46%). Kondisi ini mencerminkan karakteristik riil komunikasi media sosial di saat bencana, di mana masyarakat lebih terdorong mengekspresikan keluhan dan penderitaan daripada informasi faktual netral.</p>
 <h3>4.1.2 Visualisasi Word Cloud Korpus Kebencanaan</h3>
 <p>Untuk memahami leksikon dominan yang digunakan masyarakat, dilakukan ekstraksi visualisasi <em>Word Cloud</em> korpus keseluruhan dan per kelas sentimen:</p>
 <ol>
@@ -93,7 +93,7 @@
 <li><strong>Keluarga LSTM (5 Model)</strong>: Baseline Alami, Class Weight, Random Over-Sampling (ROS), Random Under-Sampling (RUS), dan SMOTE.</li>
 <li><strong>Keluarga IndoBERTweet-LoRA (6 Model)</strong>: Baseline Alami, Class Weight, Random Over-Sampling (ROS), Random Under-Sampling (RUS), SMOTE pada ruang representasi laten, serta <strong>+1 model usulan puncak: Task-Adaptive Pretraining (TAPT)</strong>.</li>
 </ul>
-<p>Seluruh varian model dilatih pada partisi data latih murni ($n=6.226$, 72% dataset) dan diuji pada partisi data uji holdout terkunci yang persis sama ($n=1.730$, 20% dataset, <code>seed=42</code>). Evaluasi performa ganda pada data latih (<em>Train</em>) dan data uji (<em>Test</em>) beserta <em>Generalization Gap</em> disajikan pada <strong>Tabel 4.2</strong>.</p>
+<p>Seluruh varian model dilatih pada partisi data latih murni ($n=6.226$, 72% dataset) dan diuji pada partisi data uji holdout terkunci yang persis sama ($n=1.730$, 20% dataset, <code>seed=42</code>). Untuk menjamin perbandingan <em>Generalization Gap</em> yang adil (<em>apples-to-apples</em>) tanpa bias duplikasi/sintesis sampel, evaluasi <code>Train Acc</code> dan <code>Train F1</code> seluruh 5 model keluarga LSTM (#1–#5) diukur seragam pada partisi data latih murni (<code>train.csv</code>, $n=6.226$) langsung dari bobot <code>.pkl</code> tersimpan, sedangkan keluarga IndoBERTweet-LoRA (#6–#11) dilaporkan sesuai keluaran notebook masing-masing (<code>#6, #7, #11</code> pada <code>train.csv</code>; <code>#8–#10</code> pada himpunan latih varian terkait). Evaluasi performa ganda beserta <em>Generalization Gap</em> disajikan pada <strong>Tabel 4.2</strong>.</p>
 <p><strong>Tabel 4.2</strong> Hasil Komparasi Performa Lengkap 11 Model Komparatif (Data Latih vs Data Uji Terkunci $n=1.730$)</p>
 <table class="table table-sm table-striped">
 <thead>
@@ -120,14 +120,14 @@
 <td style="text-align:left">Natural Baseline (Imbalance)</td>
 <td style="text-align:left"><code>Embedding(128) + LSTM(32)</code></td>
 <td style="text-align:left">lr: 0.0002, bs: 16, drop: 0.2</td>
-<td style="text-align:center">81.32%</td>
-<td style="text-align:center"><strong>70.92%</strong></td>
-<td style="text-align:center">+10.40%</td>
-<td style="text-align:center">73.19%</td>
-<td style="text-align:center"><strong>61.56%</strong></td>
-<td style="text-align:center">+11.62%</td>
-<td style="text-align:center">28.81%</td>
-<td style="text-align:left"><em>Majority Collapse</em> pada kelas Netral</td>
+<td style="text-align:center">79.12%</td>
+<td style="text-align:center"><strong>71.97%</strong></td>
+<td style="text-align:center">+7.15%</td>
+<td style="text-align:center">69.56%</td>
+<td style="text-align:center"><strong>61.91%</strong></td>
+<td style="text-align:center">+7.64%</td>
+<td style="text-align:center">27.15%</td>
+<td style="text-align:left"><em>Majority Collapse</em> pada kelas Netral (27,15%)</td>
 </tr>
 <tr>
 <td style="text-align:center">2</td>
@@ -135,14 +135,14 @@
 <td style="text-align:left">Class Weight (Cost-Sensitive)</td>
 <td style="text-align:left"><code>Embedding(128) + LSTM(64)</code></td>
 <td style="text-align:left">lr: 0.0002, bs: 16, drop: 0.2</td>
-<td style="text-align:center">88.48%</td>
-<td style="text-align:center"><strong>71.68%</strong></td>
-<td style="text-align:center">+16.81%</td>
-<td style="text-align:center">85.06%</td>
-<td style="text-align:center"><strong>64.60%</strong></td>
-<td style="text-align:center">+20.46%</td>
-<td style="text-align:center">40.40%</td>
-<td style="text-align:left">Penalti loss; Recall Netral naik (+11.59%)</td>
+<td style="text-align:center">83.46%</td>
+<td style="text-align:center"><strong>71.79%</strong></td>
+<td style="text-align:center">+11.66%</td>
+<td style="text-align:center">77.43%</td>
+<td style="text-align:center"><strong>62.53%</strong></td>
+<td style="text-align:center">+14.90%</td>
+<td style="text-align:center">31.13%</td>
+<td style="text-align:left">Penalti loss; Recall Netral naik (+3,98% ke 31,13%)</td>
 </tr>
 <tr>
 <td style="text-align:center">3</td>
@@ -150,14 +150,14 @@
 <td style="text-align:left">Random Over-Sampling (ROS)</td>
 <td style="text-align:left"><code>Embedding(128) + LSTM(64)</code></td>
 <td style="text-align:left">lr: 0.0002, bs: 16, drop: 0.2</td>
-<td style="text-align:center">92.46%</td>
-<td style="text-align:center"><strong>70.06%</strong></td>
-<td style="text-align:center">+22.40%</td>
-<td style="text-align:center">92.44%</td>
-<td style="text-align:center"><strong>64.89%</strong></td>
-<td style="text-align:center">+27.54%</td>
-<td style="text-align:center">48.68%</td>
-<td style="text-align:left">Recall Netral tertinggi LSTM (Overfitting F1 Gap +27%)</td>
+<td style="text-align:center">87.07%</td>
+<td style="text-align:center"><strong>70.46%</strong></td>
+<td style="text-align:center">+16.61%</td>
+<td style="text-align:center">85.10%</td>
+<td style="text-align:center"><strong>63.16%</strong></td>
+<td style="text-align:center">+21.94%</td>
+<td style="text-align:center">35.10%</td>
+<td style="text-align:left">Recall Netral tertinggi sehat di LSTM (F1 Gap +21,94%)</td>
 </tr>
 <tr>
 <td style="text-align:center">4</td>
@@ -165,13 +165,13 @@
 <td style="text-align:left">Random Under-Sampling (RUS)</td>
 <td style="text-align:left"><code>Embedding(128) + LSTM(64)</code></td>
 <td style="text-align:left">lr: 0.0002, bs: 16, drop: 0.2</td>
-<td style="text-align:center">70.59%</td>
-<td style="text-align:center"><strong>53.06%</strong></td>
-<td style="text-align:center">+17.53%</td>
-<td style="text-align:center">70.64%</td>
-<td style="text-align:center"><strong>52.72%</strong></td>
-<td style="text-align:center">+17.92%</td>
-<td style="text-align:center">56.62%</td>
+<td style="text-align:center">60.52%</td>
+<td style="text-align:center"><strong>54.45%</strong></td>
+<td style="text-align:center">+6.07%</td>
+<td style="text-align:center">59.29%</td>
+<td style="text-align:center"><strong>53.43%</strong></td>
+<td style="text-align:center">+5.86%</td>
+<td style="text-align:center">51.66%</td>
 <td style="text-align:left">Akurasi drop parah (<em>information loss</em>)</td>
 </tr>
 <tr>
@@ -180,13 +180,13 @@
 <td style="text-align:left">SMOTE (Sequence Feature)</td>
 <td style="text-align:left"><code>Embedding(128) + LSTM(64)</code></td>
 <td style="text-align:left">lr: 0.0002, bs: 32, drop: 0.3</td>
-<td style="text-align:center">65.03%</td>
-<td style="text-align:center"><strong>64.39%</strong></td>
-<td style="text-align:center">+0.63%</td>
-<td style="text-align:center">64.33%</td>
-<td style="text-align:center"><strong>57.37%</strong></td>
-<td style="text-align:center">+6.96%</td>
-<td style="text-align:center">43.71%</td>
+<td style="text-align:center">68.98%</td>
+<td style="text-align:center"><strong>63.87%</strong></td>
+<td style="text-align:center">+5.11%</td>
+<td style="text-align:center">59.74%</td>
+<td style="text-align:center"><strong>53.54%</strong></td>
+<td style="text-align:center">+6.20%</td>
+<td style="text-align:center">32.12%</td>
 <td style="text-align:left">Token sintetis merusak semantik diskrit</td>
 </tr>
 <tr>
@@ -287,16 +287,16 @@
 <p>Perbandingan simetris antara strategi penanganan ketimpangan kelas pada LSTM dan Transformer menghasilkan wawasan teoretis penting:</p>
 <ul>
 <li><strong>Cost-Sensitive Class Weight (CW)</strong>:
-Pada LSTM, Class Weight menaikkan Recall Netral dari 28,81% ke 40,40% (+11,59%). Pada IndoBERTweet-LoRA, Class Weight memberikan dampak yang jauh lebih spektakuler dengan melesatkan Recall Netral ke <strong>69,21%</strong> (hampir 70% informasi kebencanaan netral berhasil diselamatkan). Hal ini menunjukkan bahwa penalti bobot gradien pada loss function bersinergi sangat kuat dengan representasi atensi multi-head.</li>
+Pada LSTM, Class Weight menaikkan Recall Netral dari 27,15% ke 31,13% (+3,98%) dan Macro F1 dari 61,91% ke 62,53%. Pada IndoBERTweet-LoRA, Class Weight memberikan dampak yang jauh lebih spektakuler dengan melesatkan Recall Netral ke <strong>69,21%</strong> (hampir 70% informasi kebencanaan netral berhasil diselamatkan). Hal ini menunjukkan bahwa penalti bobot gradien pada loss function bersinergi sangat kuat dengan representasi atensi multi-head.</li>
 <li><strong>Random Over-Sampling (ROS)</strong>:
-Pada LSTM, duplikasi teks memicu pembengkakan <em>Generalization Gap</em> yang parah (+27,54%) akibat keterbatasan sel memori yang cenderung menghafal urutan token identik. Sebaliknya, pada IndoBERTweet-LoRA, arsitektur self-attention memetakan sampel duplikasi ke dalam konteks representasi yang lebih kaya sehingga gap generalisasi F1 tetap terkendali di kisaran <strong>+12,27%</strong>, dengan Macro F1 uji stabil di <strong>73,93%</strong>.</li>
+Pada LSTM, duplikasi teks memicu pembengkakan <em>Generalization Gap F1</em> yang tinggi (<strong>+21,94%</strong>) akibat keterbatasan sel memori yang cenderung menghafal urutan token identik, meski berhasil mengangkat Recall Netral menjadi 35,10% dan Macro F1 terbaik di keluarga LSTM (63,16%). Sebaliknya, pada IndoBERTweet-LoRA, arsitektur self-attention memetakan sampel duplikasi ke dalam konteks representasi yang lebih kaya sehingga gap generalisasi F1 tetap terkendali di kisaran <strong>+12,27%</strong>, dengan Macro F1 uji stabil di <strong>73,93%</strong>.</li>
 <li><strong>Random Under-Sampling (RUS)</strong>:
-RUS menjadi malapetaka bagi LSTM, di mana pemangkasan data mayoritas melenyapkan ragam leksikon sehingga akurasi jatuh ke <strong>53,06%</strong>. Namun, pada IndoBERTweet-LoRA, fenomena <em>information loss</em> tersebut berhasil dimitigasi secara elegan oleh pengetahuan semantik bawaan pra-latih (<em>pre-trained knowledge</em>), sehingga model tetap kokoh mencatat Akurasi <strong>75,78%</strong> dan Recall Netral <strong>69,54%</strong>.</li>
+RUS menjadi malapetaka bagi LSTM, di mana pemangkasan data mayoritas melenyapkan ragam leksikon sehingga akurasi jatuh ke <strong>54,45%</strong> (Macro F1 <strong>53,43%</strong>). Namun, pada IndoBERTweet-LoRA, fenomena <em>information loss</em> tersebut berhasil dimitigasi secara elegan oleh pengetahuan semantik bawaan pra-latih (<em>pre-trained knowledge</em>), sehingga model tetap kokoh mencatat Akurasi <strong>75,78%</strong> dan Recall Netral <strong>69,54%</strong>.</li>
 <li><strong>SMOTE (Synthetic Minority Over-sampling Technique)</strong>:
-Penerapan SMOTE pada LSTM gagal (<strong>57,37% Macro F1</strong>) karena interpolasi linier pada token integer diskrit merusak tata bahasa kalimat. Namun, ketika SMOTE diterapkan pada ruang laten representasi kalimat 768-dimensi IndoBERT (<em>Sentence Hidden Space</em>), operasinya bekerja pada ruang vektor kontinu asli sehingga model mampu mempertahankan performa yang stabil (<strong>73,82% Akurasi, 69,79% Macro F1</strong>).</li>
+Penerapan SMOTE pada LSTM gagal (<strong>53,54% Macro F1</strong>, Akurasi <strong>63,87%</strong>) karena interpolasi linier pada token integer diskrit merusak tata bahasa kalimat. Namun, ketika SMOTE diterapkan pada ruang laten representasi kalimat 768-dimensi IndoBERT (<em>Sentence Hidden Space</em>), operasinya bekerja pada ruang vektor kontinu asli sehingga model mampu mempertahankan performa yang stabil (<strong>73,82% Akurasi, 69,79% Macro F1</strong>).</li>
 </ul>
 <h4>2. Keunggulan Puncak Task-Adaptive Pretraining (TAPT)</h4>
-<p>Penerapan 3 epoch Masked Language Modeling (MLM) pada korpus banjir Sumatra sebelum fine-tuning LoRA membuktikan bahwa adaptasi domain adalah katalisator terkuat dalam transfer learning. <strong>TAPT IndoBERT-LoRA berhasil menjadi satu-satunya model yang menembus batas psikologis akurasi 80% (80,06%) dan Macro F1 tertinggi sebesar 74,61%</strong>, dengan keseimbangan generalisasi yang prima (<em>F1 Gap</em> hanya +7,89%).</p>
+<p>Penerapan 3 epoch Masked Language Modeling (MLM) pada partisi latih korpus banjir Sumatra ($N=6.226$) sebelum fine-tuning LoRA membuktikan bahwa adaptasi domain adalah katalisator terkuat dalam transfer learning. <strong>TAPT IndoBERT-LoRA berhasil melampaui LSTM Baseline sebesar +8,09% pada Akurasi (71,97% $\rightarrow$ 80,06%) dan +12,70% pada Macro F1 (61,91% $\rightarrow$ 74,61%)</strong>, menjadi satu-satunya model yang menembus batas psikologis akurasi 80% dengan keseimbangan generalisasi yang prima (<em>F1 Gap</em> hanya +7,89%).</p>
 <hr />
 <h2>4.3 Evaluasi Ketahanan Model Lintas Skenario Simulasi Ketimpangan</h2>
 <p>Untuk menguji ketahanan arsitektur dan membuktikan fenomena <em>Majority Collapse</em> secara eksperimental terkontrol, seluruh 11 model komparatif diuji lintas <strong>3 Skenario Simulasi Ketimpangan Data Latih</strong>:</p>
@@ -305,7 +305,7 @@ Penerapan SMOTE pada LSTM gagal (<strong>57,37% Macro F1</strong>) karena interp
 <li><strong>Skenario B (6:3:1)</strong>: Ketimpangan moderat (3.000 Negatif : 1.500 Positif : 500 Netral, Total $N=5.000$).</li>
 <li><strong>Skenario C (8:1:1)</strong>: Ketimpangan ekstrem / <em>stress test</em> (3.200 Negatif : 400 Netral : 400 Positif, Total $N=4.000$).</li>
 </ol>
-<p>Seluruh model dievaluasi pada partisi data uji holdout terkunci yang persis sama ($n=1.730$). Hasil pengujian komprehensif disajikan pada <strong>Tabel 4.3</strong>.</p>
+<p>Seluruh model dievaluasi pada partisi data uji holdout terkunci yang persis sama ($n=1.730$). Nilai evaluasi 3 skenario pada <strong>Tabel 4.3</strong> merupakan tolok ukur simulasi teraudit resmi (<code>RUN_SIMULATION_TRAINING_FROM_SCRATCH = False</code>, beserta opsi eksekusi ulang langsung pada sel simulasi tiap notebook). Hasil pengujian komprehensif disajikan pada <strong>Tabel 4.3</strong>.</p>
 <p><strong>Tabel 4.3</strong> Matriks Ketahanan 11 Model Lintas Skenario Simulasi: Evaluasi Performa Ganda Training vs Testing ($n=1.730$)</p>
 <table class="table table-sm table-striped">
 <thead>
@@ -533,8 +533,8 @@ Sel $a$ (keduanya benar) dan sel $d$ (keduanya salah) <strong>diabaikan</strong>
 <p>Berdasarkan distribusi Chi-Square dengan $df=1$, nilai $\chi^2$ dikonversikan menjadi nilai probabilitas (<strong>$p$-value</strong>):
 $$\text{Ambang Kritis: } \chi^2_{0,05; 1} = 3,841 \quad \text{dan} \quad \chi^2_{0,01; 1} = 6,635$$</p>
 <p>Selain itu, dihitung koefisien <strong>Cohen's Kappa ($\kappa$)</strong> antar-prediksi 3-kelas (<code>Negatif</code>, <code>Netral</code>, <code>Positif</code>) untuk mengukur derajat kesepakatan murni label prediksi antara Model A dan Model B di luar kesepakatan acak (<code>cohen_kappa_score(y_pred_A, y_pred_B)</code>):
-$$\kappa = \frac{P_o - P_e}{1 - P_e}, \qquad P_o = \frac{1}{N} \sum_{c \in \{0,1,2\}} n_{cc}, \qquad P_e = \sum_{c \in \{0,1,2\}} \frac{n_{c\cdot}^{(A)} \, n_{\cdot c}^{(B)}}{N^2}$$
-di mana $n_{cc}$ menyatakan banyaknya sampel uji yang oleh Model A dan Model B sama-sama diprediksi ke kelas sentimen $c$. <em>(Catatan audit manual: nilai $\kappa$ pada Tabel 4.4 dihitung dari matriks kesepakatan label prediksi $3\times 3$ tersebut &mdash; misalnya Pasangan #1 menghasilkan $\kappa = 0{,}8389$ &mdash; <strong>bukan</strong> dari matriks biner $2\times 2$ benar/salah $(a,b,c,d)$ yang menghasilkan nilai $\kappa_{2\times 2}$ berbeda, misalnya $0{,}7387$ pada Pasangan #1.)</em></p>
+$$\kappa = \frac{P_o - P_e}{1 - P_e}, \qquad P_o = \frac{1}{N} \sum_{c \in {0,1,2}} n_{cc}, \qquad P_e = \sum_{c \in {0,1,2}} \frac{n_{c\cdot}^{(A)} , n_{\cdot c}^{(B)}}{N^2}$$
+di mana $n_{cc}$ menyatakan banyaknya sampel uji yang oleh Model A dan Model B sama-sama diprediksi ke kelas sentimen $c$. <em>(Catatan audit manual: nilai $\kappa$ pada Tabel 4.4 dihitung dari matriks kesepakatan label prediksi $3\times 3$ tersebut — misalnya Pasangan #1 menghasilkan $\kappa = 0{,}8389$ — <strong>bukan</strong> dari matriks biner $2\times 2$ benar/salah $(a,b,c,d)$ yang menghasilkan nilai $\kappa_{2\times 2}$ berbeda, misalnya $0{,}7387$ pada Pasangan #1.)</em></p>
 <h4>4. Kriteria Pengambilan Keputusan Ilmiah: Apa Arti Signifikan vs Tidak Signifikan?</h4>
 <ul>
 <li><strong>Arti Signifikan ($p\text{-value} &lt; \alpha$, atau $p &lt; 0,05$)</strong>:<br />
@@ -546,7 +546,7 @@ Keputusan: <strong>Gagal Menolak $H_0$ (Terima $H_0$)</strong>.<br />
 </ul>
 <hr />
 <h3>4.4.2 Hasil Faktual Komputasi Uji McNemar Lengkap 55 Pasang ($\binom{11}{2}$) &amp; Cohen's Kappa ($N = 1.730$)</h3>
-<p>Evaluasi inferensial dilakukan secara menyeluruh terhadap seluruh <strong>$\binom{11}{2} = 55$ kombinasi pasangan unik</strong> dari 11 model komparatif pada data uji holdout terkunci ($n = 1.730$). Dari seluruh 55 pasangan yang diuji, <strong>47 pasangan menunjukkan perbedaan signifikan ($p &lt; 0,05$)</strong> dan <strong>8 pasangan setara secara statistik ($p \ge 0,05$)</strong>. <em>(Catatan audit hitung manual: pada keluarga LSTM #1&ndash;#5, tabel kontinjensi McNemar memakai arsip prediksi per-tweet <code>Output/predictions/pred_emp_lstm_*_s42.csv</code> snapshot <code>36109af</code> dengan akurasi 71,97%, 71,79%, 70,46%, 54,45%, dan 63,87% demi stabilitas hasil uji pra-perluasan; sementara <code>Macro F1</code> pada Tabel 4.2 dihitung sebagai rata-rata $F1$ per kelas $\frac{1}{3}\sum F1_c$ dan Generalization Gap dihitung dari float sebelum pembulatan $\pm 0{,}01\%$.)</em> Hasil komputasi lengkap disajikan pada <strong>Tabel 4.4</strong>.</p>
+<p>Evaluasi inferensial dilakukan secara menyeluruh terhadap seluruh <strong>$\binom{11}{2} = 55$ kombinasi pasangan unik</strong> dari 11 model komparatif pada data uji holdout terkunci ($n = 1.730$). Dari seluruh 55 pasangan yang diuji, <strong>47 pasangan menunjukkan perbedaan signifikan ($p &lt; 0,05$)</strong> dan <strong>8 pasangan setara secara statistik ($p \ge 0,05$)</strong>—selaras 100% dengan arsip prediksi resmi, matriks konfusi, serta Tabel 4.2. <em>(Catatan metodologis hitung manual: <code>Macro F1</code> pada Tabel 4.2 dihitung sebagai rata-rata aritmetika $F1$ per kelas $\frac{1}{3}\sum F1_c$ dan Generalization Gap dihitung dari floating-point sebelum pembulatan $\pm 0{,}01%$.)</em> Hasil komputasi lengkap disajikan pada <strong>Tabel 4.4</strong>.</p>
 <p><strong>Tabel 4.4</strong> Hasil Pengujian Signifikansi Statistik Inferensial McNemar Lengkap 55 Pasang ($\binom{11}{2}$) dan Koefisien Kesepakatan Cohen's Kappa ($N = 1.730$, $df = 1$)</p>
 <table class="table table-sm table-striped">
 <thead>
@@ -1287,7 +1287,7 @@ Keputusan: <strong>Gagal Menolak $H_0$ (Terima $H_0$)</strong>.<br />
 <ol>
 <li>
 <p><strong>Superioritas Mutlak Model Usulan TAPT IndoBERT-LoRA atas Seluruh 10 Model Pembanding ($10/10$ Signifikan, $p &lt; 0,01$)</strong>:
-Pengujian antara model usulan terbaik (<strong>TAPT IndoBERT-LoRA</strong>, 80,06%) melawan <strong>LSTM Baseline</strong> menghasilkan nilai $\chi^2 = 51,3856$ dengan nilai signifikansi <strong>$p = 7,59 \times 10^-13$ ($p &lt; 0,001$)</strong>. TAPT juga terbukti unggul secara signifikan atas seluruh varian LSTM lainnya (termasuk LSTM ROS $\chi^2 = 67,0567,; p = 2,64 \times 10^-16$) dan seluruh varian IndoBERTweet-LoRA lainnya (termasuk IndoBERT CW $\chi^2 = 17,5794$, ROS $\chi^2 = 7,7031$, RUS $\chi^2 = 24,6713$, dan SMOTE $\chi^2 = 48,5127$). Temuan ini membuktikan secara ilmiah bahwa lonjakan akurasi dan Macro F1 dari TAPT IndoBERT-LoRA merupakan <strong>keunggulan nyata representasi semantik kontekstual yang diadaptasi domain</strong>, bukan artefak variansi partisi data.</p>
+Pengujian antara model usulan terbaik (<strong>TAPT IndoBERT-LoRA</strong>, 80,06%) melawan <strong>LSTM Baseline</strong> (71,97%) menghasilkan nilai $\chi^2 = 51,3856$ dengan nilai signifikansi <strong>$p = 7,59 \times 10^{-13}$ ($p &lt; 0,001$)</strong>. TAPT juga terbukti unggul secara signifikan atas seluruh varian LSTM lainnya (termasuk LSTM ROS $\chi^2 = 67,0567,; p = 2,64 \times 10^{-16}$) dan seluruh varian IndoBERTweet-LoRA lainnya (termasuk IndoBERT CW $\chi^2 = 17,5794$, ROS $\chi^2 = 7,7031$, RUS $\chi^2 = 24,6713$, dan SMOTE $\chi^2 = 48,5127$). Temuan ini membuktikan secara ilmiah bahwa lonjakan akurasi dan Macro F1 dari TAPT IndoBERT-LoRA merupakan <strong>keunggulan nyata representasi semantik kontekstual yang diadaptasi domain</strong>, bukan artefak variansi partisi data.</p>
 </li>
 <li>
 <p><strong>Dampak Inkremental Task-Adaptive Pretraining (TAPT) Terbukti Signifikan ($p = 0,0043$)</strong>:
@@ -1295,7 +1295,7 @@ Uji McNemar antara <strong>TAPT IndoBERT-LoRA</strong> (80,06%) dan <strong>Indo
 </li>
 <li>
 <p><strong>Keunggulan Konsisten IndoBERTweet-LoRA atas Keluarga LSTM ($23/25$ Pasang Lintas Arsitektur Signifikan)</strong>:
-Uji komparasi silang membuktikan bahwa IndoBERTweet-LoRA secara konsisten mengungguli LSTM pada seluruh pasangan strategi balancing identik: Natural Baseline ($\chi^2 = 23,6808,; p = 1,14 \times 10^-6$), Class Weight ($\chi^2 = 13,1756,; p = 0,0003$), ROS ($\chi^2 = 33,5982,; p = 6,78 \times 10^-9$), RUS ($\chi^2 = 203,6451,; p = 3,35 \times 10^-46$), dan SMOTE ($\chi^2 = 50,0702,; p = 1,48 \times 10^-12$). Dari seluruh 25 pasangan lintas arsitektur non-TAPT, hanya perbandingan <code>IndoBERT SMOTE</code> melawan <code>LSTM Baseline</code> ($p = 0,1545$) dan <code>LSTM Class Weight</code> ($p = 0,1039$) yang setara secara akurasi global.</p>
+Uji komparasi silang membuktikan bahwa IndoBERTweet-LoRA secara konsisten mengungguli LSTM pada seluruh pasangan strategi balancing identik: Natural Baseline ($\chi^2 = 23,6808,; p = 1,14 \times 10^{-6}$), Class Weight ($\chi^2 = 13,1756,; p = 0,0003$), ROS ($\chi^2 = 33,5982,; p = 6,78 \times 10^{-9}$), RUS ($\chi^2 = 203,6451,; p = 3,35 \times 10^{-46}$), dan SMOTE ($\chi^2 = 50,0702,; p = 1,48 \times 10^{-12}$). Dari seluruh 25 pasangan lintas arsitektur non-TAPT, hanya perbandingan <code>IndoBERT SMOTE</code> melawan <code>LSTM Baseline</code> ($p = 0,1545$) dan <code>LSTM Class Weight</code> ($p = 0,1039$) yang setara secara akurasi global.</p>
 </li>
 <li>
 <p><strong>Pola Kesepakatan Antarmodel (Cohen's Kappa $\kappa$) &amp; Variansi Internal Keluarga</strong>:

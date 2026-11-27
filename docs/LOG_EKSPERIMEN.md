@@ -360,7 +360,7 @@ Dari probs baseline label corrected (`hasil_e1_test_baseline.csv` v9):
   1. `Task 01` (Audit): Deteksi 7 flag cacat (`Data/interim/audit.csv`).
   2. `Task 02` (Truncation & UI Repair): Pemulihan 402 tweet terpotong dan pembersihan artefak UI (`Data/interim/text_repaired.csv`).
   3. `Task 03` (Regex Refinement): Pembersihan deterministik URL, mention, trailing engagement (`Data/interim/regex_clean.csv`).
-  4. `Task 04` (Kamus Alay Normalization): Normalisasi 4.334 leksikon + *English Context Guard* (`Data/processed/banjir_processed_v2.csv`).
+  4. `Task 04` (Kamus Alay Normalization): Normalisasi leksikon gaul (15.006 entri / 4.331 kata slang unik) + *English Context Guard* (`Data/processed/banjir_processed_v2.csv`).
   5. `Task 05` (Dual Stream Preprocessing): Konversi emoji ke kata sentimen & pemisahan `text_bert` vs `clean_text_lstm` (`Data/processed/data_preprocessed_v2.csv`).
   6. `Task 06` (Stratified Split): Partisi 72% Train, 8% Val, 20% Test (`Data/processed/split_data_v2.pkl`).
   7. `Task 07` (Representation Benchmark): Eksekusi 10 model evaluasi (`reports/benchmark_metrics.csv`).

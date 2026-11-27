@@ -12,7 +12,7 @@ Direktori ini memuat seluruh tingkatan data yang digunakan dalam penelitian tesi
 | **Jumlah Baris** | 8.650 baris | **8.648 baris** (setelah audit & deduplikasi bersih) |
 | **Penanganan Truncation** | Teks terpotong akibat UI Twitter dibiarkan apa adanya | Pembersihan dan normalisasi artefak UI & kontinuitas teks (`Data/interim/text_repaired.csv`) |
 | **Pembersihan Regex** | Regex dasar | Regex sanitasi bertahap (URL, mention, hashtag, karakter non-ASCII) |
-| **Normalisasi Slang/Alay** | Parsial | Normalisasi penuh dengan kamus resmi 4.334 leksikon (`kamus/colloquial-indonesian-lexicon.csv`) |
+| **Normalisasi Slang/Alay** | Parsial | Normalisasi penuh dengan kamus resmi (`kamus/colloquial-indonesian-lexicon.csv`: 15.006 pemetaan / 4.331 kata slang unik) |
 | **Penanganan Emoticon** | Dibiarkan berupa karakter simbol | Diterjemahkan menjadi kata emosi sentimen bahasa Indonesia |
 | **Penggunaan** | Rujukan eksperimen historis (*legacy*) | **Digunakan oleh SELURUH model utama (`02` s.d. `13`)** |
 
@@ -45,8 +45,8 @@ Data/
 ## 3. Distribusi Kelas Data v2 (`data_clean_final.csv`)
 
 * **Total Sampel**: 8.648 tweet
-* **Negatif (0)**: 4.687 tweet (54,20%)
-* **Positif (2)**: 2.451 tweet (28,34%)
+* **Negatif (0)**: 4.686 tweet (54,19%)
+* **Positif (2)**: 2.452 tweet (28,35%)
 * **Netral (1)**: 1.510 tweet (17,46%) — *Kelas minoritas*
 
 ### Pembagian Partisi (*Zero Leakage*, Seed 42):

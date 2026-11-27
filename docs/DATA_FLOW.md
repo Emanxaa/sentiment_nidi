@@ -22,7 +22,7 @@ flowchart TD
     T3 --> Interim3["Data/interim/regex_clean.csv (URL/Mention/Noise Strip)"]
     
     Interim3 --> T4["Task 04: Kamus Alay Normalization"]
-    T4 --> Processed1["Data/processed/banjir_processed_v2.csv (4.334 Leksikon)"]
+    T4 --> Processed1["Data/processed/banjir_processed_v2.csv (15.006 entri / 4.331 kata slang)"]
     
     Processed1 --> T5["Task 05: Emoticon Handling & Dual Stream"]
     T5 --> Processed2["Data/processed/data_preprocessed_v2.csv (text_bert & clean_text_lstm)"]
@@ -81,7 +81,7 @@ flowchart TD
 * **Tujuan**: Menstandardisasi kata gaul/slang bahasa Indonesia ke bentuk formal berbasis kamus leksikon dengan *English Context Guard*.
 * **Input**: `Data/interim/regex_clean.csv` (`regex_text`)
 * **Output**: `Data/processed/banjir_processed_v2.csv` (`processed_text_v2`) & `Data/processed/alay_normalization_report.md`
-* **Kamus**: `kamus/colloquial-indonesian-lexicon.csv` + `Preprocessing/normalisasi_dict.py` (4.334 entri leksikon).
+* **Kamus**: `kamus/colloquial-indonesian-lexicon.csv` + `Preprocessing/normalisasi_dict.py` (15.006 entri pemetaan / 4.331 kata slang unik).
 * **Fitur Khusus**: *English Stopwords Guard* untuk mencegah salah ubah kata bahasa Inggris (misal: `do` $\rightarrow$ `di`, `see` $\rightarrow$ `sih`, `to` $\rightarrow$ `tapi`).
 * **Hasil**: **3.308 baris (38,25%)** dinormalisasi tanpa merusak konteks bahasa asing.
 * **Perintah Reproduksi**: `python utils/alay_normalization.py`
@@ -146,7 +146,7 @@ flowchart TD
 | `utils/data_audit.py` | `Data/interim/audit.csv` | Audit 7 flag cacat data |
 | `utils/llm_completion.py` | `Data/interim/llm_completed.csv` | Rekonstruksi kalimat terpotong |
 | `utils/regex_refinement.py` | `Data/interim/regex_clean.csv` | Pembersihan URL, mention, & noise |
-| `utils/alay_normalization.py`| `Data/processed/banjir_processed_v2.csv` | Normalisasi kata slang 4.334 leksikon |
+| `utils/alay_normalization.py`| `Data/processed/banjir_processed_v2.csv` | Normalisasi kata slang (15.006 entri / 4.331 unik) |
 | `utils/preprocess_pipeline.py`| `Data/processed/data_preprocessed_v2.csv` | **Dataset Final Ground Truth (21 kolom)** |
 | `utils/split_dataset.py` | `Data/processed/split_data_v2.pkl` | **Pickle Data Siap Latih (Train/Val/Test)** |
 | `utils/train_and_benchmark.py`| `reports/benchmark_metrics.csv` | Benchmark seluruh representasi model |

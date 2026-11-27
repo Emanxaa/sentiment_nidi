@@ -12,11 +12,11 @@ Penelitian ini membangun kesetaraan eksperimen simetris (*head-to-head architect
 
 | No | Model | Strategi Balancing | Arsitektur / Backbone | Hiperparameter | Train Acc (%) | Test Acc (%) | Gap Acc (%) | Train F1 (%) | Test F1 (%) | Gap F1 (%) | Recall Netral (%) | Status & Catatan |
 |:---:|:---|:---|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
-| 1 | **LSTM Baseline** | Natural Baseline (Imbalance) | `Embedding(128) + LSTM(32)` | lr: 0.0002, bs: 16, drop: 0.2 | 81.32% | **70.92%** | +10.40% | 73.19% | **61.56%** | +11.62% | 28.81% | *Majority Collapse* pada kelas Netral |
-| 2 | **LSTM Class Weight** | Class Weight (Cost-Sensitive) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 88.48% | **71.68%** | +16.81% | 85.06% | **64.60%** | +20.46% | 40.40% | Penalti loss; Recall Netral naik (+11.59%) |
-| 3 | **LSTM ROS** | Random Over-Sampling (ROS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 92.46% | **70.06%** | +22.40% | 92.44% | **64.89%** | +27.54% | 48.68% | Recall Netral tertinggi LSTM (Overfitting F1 Gap +27%) |
-| 4 | **LSTM RUS** | Random Under-Sampling (RUS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 70.59% | **53.06%** | +17.53% | 70.64% | **52.72%** | +17.92% | 56.62% | Akurasi drop parah (*information loss*) |
-| 5 | **LSTM SMOTE** | SMOTE (Sequence Feature) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 32, drop: 0.3 | 65.03% | **64.39%** | +0.63% | 64.33% | **57.37%** | +6.96% | 43.71% | Token sintetis merusak semantik diskrit |
+| 1 | **LSTM Baseline** | Natural Baseline (Imbalance) | `Embedding(128) + LSTM(32)` | lr: 0.0002, bs: 16, drop: 0.2 | 79.12% | **71.97%** | +7.15% | 69.56% | **61.91%** | +7.64% | 27.15% | *Majority Collapse* pada kelas Netral (27,15%) |
+| 2 | **LSTM Class Weight** | Class Weight (Cost-Sensitive) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 83.46% | **71.79%** | +11.66% | 77.43% | **62.53%** | +14.90% | 31.13% | Penalti loss; Recall Netral naik (+3,98% ke 31,13%) |
+| 3 | **LSTM ROS** | Random Over-Sampling (ROS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 87.07% | **70.46%** | +16.61% | 85.10% | **63.16%** | +21.94% | 35.10% | Recall Netral tertinggi sehat di LSTM (F1 Gap +21,94%) |
+| 4 | **LSTM RUS** | Random Under-Sampling (RUS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 60.52% | **54.45%** | +6.07% | 59.29% | **53.43%** | +5.86% | 51.66% | Akurasi drop parah (*information loss*) |
+| 5 | **LSTM SMOTE** | SMOTE (Sequence Feature) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 32, drop: 0.3 | 68.98% | **63.87%** | +5.11% | 59.74% | **53.54%** | +6.20% | 32.12% | Token sintetis merusak semantik diskrit |
 | 6 | **IndoBERTweet-LoRA** | Natural Baseline | `indolem/indobertweet-base` | r: 16, a: 32, lr: 2e-4, ep: 8 | 84.15% | **77.98%** | +6.17% | 80.20% | **73.90%** | +6.30% | 61.26% | Generalisasi semantik kontekstual sangat stabil |
 | 7 | **IndoBERTweet-LoRA CW** | Class Weight (Cost-Sensitive) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 85.20% | **76.30%** | +8.90% | 81.10% | **73.10%** | +8.00% | **69.21%** | Recall Netral tertinggi kedua riset (+7.95%) |
 | 8 | **IndoBERTweet-LoRA ROS** | Random Over-Sampling (ROS) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 89.45% | **77.57%** | +11.88% | 86.20% | **73.93%** | +12.27% | **64.57%** | Duplikasi teks memperkuat atensi kelas minoritas |
@@ -69,7 +69,7 @@ Pengujian ketahanan model ketika menghadapi variasi rasio ketimpangan data latih
 
 ### B. Tabel Hasil Pengujian Lengkap Seluruh $\binom{11}{2} = 55$ Pasangan Model ($N = 1.730$)
 
-Ringkasan: dari **55 pasangan unik** seluruh kombinasi 11 model, sebanyak **47 pasangan berbeda signifikan ($p < 0,05$)** dan **8 pasangan setara secara statistik ($p \ge 0,05$)**. Catatan verifikasi hitung manual: (1) `Macro F1` pada Tabel 1 memakai rata-rata per kelas $\frac{1}{3}\sum F1_c$ (bukan rata-rata harmonik langsung dari Macro Precision & Macro Recall) dan *Generalization Gap* dihitung dari float mentah sebelum pembulatan (`±0,01%`); (2) **IndoBERTweet-LoRA (Vanilla)** menggunakan `indobert_p1_sweep_test_predictions.csv` (77,98%); (3) 5 model **LSTM (#1–#5)** pada tabel kontingensi McNemar menggunakan arsip prediksi per-tweet `pred_emp_lstm_*_s42.csv` (snapshot `36109af`: 71,97%, 71,79%, 70,46%, 54,45%, 63,87%) demi stabilitas hasil uji pra-perluasan.
+Ringkasan: dari **55 pasangan unik** seluruh kombinasi 11 model, sebanyak **47 pasangan berbeda signifikan ($p < 0,05$)** dan **8 pasangan setara secara statistik ($p \ge 0,05$)**. Catatan verifikasi hitung manual: (1) `Macro F1` pada Tabel 1 memakai rata-rata per kelas $\frac{1}{3}\sum F1_c$ (bukan rata-rata harmonik langsung dari Macro Precision & Macro Recall) dan *Generalization Gap* dihitung dari float mentah sebelum pembulatan (`±0,01%`); (2) Seluruh 11 model (keluarga LSTM #1–#5 serta IndoBERTweet-LoRA #6–#11) pada uji McNemar menggunakan arsip prediksi per-tweet resmi `Output/predictions/` yang identik 100% dengan Tabel 1 (`train` LSTM #1–#5 dievaluasi seragam pada $n=6.226$ data latih murni dari bobot `.pkl`).
 
 | No | Kategori | Pasangan Model ($A$ vs $B$) | $a$ (Keduanya Benar) | $b$ ($A$ Benar, $B$ Salah) | $c$ ($A$ Salah, $B$ Benar) | $d$ (Keduanya Salah) | $\chi^2$ (Edwards) | $p$-value | Cohen's Kappa ($\kappa$) | Keputusan Statistik ($\alpha=0,05$) |
 |:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
@@ -135,19 +135,19 @@ Ringkasan: dari **55 pasangan unik** seluruh kombinasi 11 model, sebanyak **47 p
 
 ### A. Mengapa Imbalance Data Alami Mencapai Akurasi Global Lebih Tinggi dari RUS dan SMOTE pada LSTM?
 1. **The Accuracy Paradox (Ilusi Akurasi)**:
-   - Data uji didominasi kelas mayoritas (82% Positif & Negatif). Baseline alami bias ke kelas mayoritas, sehingga mudah mencatat akurasi global tinggi (70,92%) dengan menebak mayoritas. Namun, model menderita **Majority Collapse** dengan Recall Netral hanya **28,81%** (gagal mendeteksi informasi penting).
+   - Data uji didominasi kelas mayoritas (~82,5% Negatif & Positif). Baseline alami bias ke kelas mayoritas, sehingga mencatat akurasi global 71,97% dengan menebak mayoritas. Namun, model menderita **Majority Collapse** dengan Recall Netral hanya **27,15%** (gagal mendeteksi informasi faktual penting).
 2. **Information Loss pada RUS**:
-   - Random Undersampling membuang lebih dari 45% data mayoritas, melenyapkan ribuan variasi kosakata dan tata bahasa bencana lokal. Akibatnya, model LSTM mengalami *under-training* parah dan akurasi anjlok ke **53,06%**.
+   - Random Undersampling membuang lebih dari 45% data mayoritas, melenyapkan ribuan variasi kosakata dan tata bahasa bencana lokal. Akibatnya, model LSTM mengalami *under-training* parah dan akurasi anjlok ke **54,45%** (Macro F1 **53,43%**).
 3. **Discrete Token Corruption pada SMOTE**:
-   - Interpolasi linier SMOTE yang didesain untuk fitur kontinu menghasilkan *pseudo-tokens* acak tanpa arti semantik pada ruang integer diskrit, merusak mekanisme gerbang memori LSTM ke **64,39%**.
+   - Interpolasi linier SMOTE yang didesain untuk fitur kontinu menghasilkan *pseudo-tokens* acak tanpa arti semantik pada ruang integer diskrit, merusak mekanisme gerbang memori LSTM ke **63,87%** (Macro F1 **53,54%**).
 
 ### B. Ketahanan Superior IndoBERTweet-LoRA terhadap Teknik Penyeimbangan
 1. **Mitigasi Information Loss pada IndoBERT RUS**:
-   - Berbeda dengan LSTM yang hancur ke 53,06%, **IndoBERT RUS tetap kokoh di 75,78% Akurasi dan 72,67% Macro F1**. Representasi pra-latih berbasis jutaan tweet Indonesia memberikan cadangan semantik yang kebal terhadap hilangnya sebagian data latih mayoritas.
+   - Berbeda dengan LSTM RUS yang anjlok ke 54,45% (Macro F1 53,43%), **IndoBERT RUS tetap kokoh di 75,78% Akurasi dan 72,67% Macro F1**. Representasi pra-latih berbasis jutaan tweet Indonesia memberikan cadangan semantik yang kebal terhadap hilangnya sebagian data latih mayoritas.
 2. **Kestabilan SMOTE pada Ruang Laten**:
    - IndoBERT SMOTE bekerja pada ruang representasi kontinu 768-dimensi kalimat, membukukan **73,82% Akurasi dan 69,79% Macro F1**, jauh lebih stabil dibandingkan LSTM SMOTE.
 3. **Class Weight Menyelamatkan Kelas Minoritas**:
    - Penalti bobot loss pada IndoBERT CW melesatkan Recall Netral ke **69,21%** (tertinggi kedua dalam riset), membuktikan bahwa cost-sensitive learning sangat ideal diterapkan pada Transformer media sosial.
 
 ### C. Keberhasilan Puncak Task-Adaptive Pretraining (TAPT)
-- 3 epoch Masked Language Modeling (MLM, $lr=5 \times 10^{-5}$) pada data spesifik banjir Sumatra mengadaptasi leksikon bencana lokal, mengantarkan **TAPT IndoBERTweet-LoRA menjadi juara terbaik mutlak** yang menembus batas psikologis akurasi 80% (**80,06%**) dan Macro F1 **74,61%**.
+- 3 epoch Masked Language Modeling (MLM, $lr=5 \times 10^{-5}$) pada **6.226** tweet partisi latih (*zero data leakage*) mengadaptasi leksikon bencana lokal, mengantarkan **TAPT IndoBERTweet-LoRA menjadi juara terbaik mutlak** yang menembus akurasi **80,06%** dan Macro F1 **74,61%** (+8,09% Akurasi dan +12,70% Macro F1 dibanding LSTM Baseline).

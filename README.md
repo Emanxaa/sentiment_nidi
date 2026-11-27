@@ -21,11 +21,11 @@ Seluruh model dievaluasi secara adil pada **Hold-out Test Set Terkunci yang Sama
 
 | No | Model | Strategi Balancing | Arsitektur / Backbone | Hiperparameter | Train Acc (%) | Test Acc (%) | Gap Acc (%) | Train F1 (%) | Test F1 (%) | Gap F1 (%) | Recall Netral (%) | Status & Catatan |
 |:---:|:---|:---|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
-| 1 | **LSTM Baseline** | Natural Baseline (Imbalance) | `Embedding(128) + LSTM(32)` | lr: 0.0002, bs: 16, drop: 0.2 | 81.32% | **70.92%** | +10.40% | 73.19% | **61.56%** | +11.62% | 28.81% | *Majority Collapse* pada kelas Netral |
-| 2 | **LSTM Class Weight** | Class Weight (Cost-Sensitive) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 88.48% | **71.68%** | +16.81% | 85.06% | **64.60%** | +20.46% | 40.40% | Penalti loss; Recall Netral naik (+11.59%) |
-| 3 | **LSTM ROS** | Random Over-Sampling (ROS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 92.46% | **70.06%** | +22.40% | 92.44% | **64.89%** | +27.54% | 48.68% | Recall Netral tertinggi di LSTM (Overfitting F1 Gap +27%) |
-| 4 | **LSTM RUS** | Random Under-Sampling (RUS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 70.59% | **53.06%** | +17.53% | 70.64% | **52.72%** | +17.92% | 56.62% | Akurasi drop parah (*information loss*) |
-| 5 | **LSTM SMOTE** | SMOTE (Sequence Feature) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 32, drop: 0.3 | 65.03% | **64.39%** | +0.63% | 64.33% | **57.37%** | +6.96% | 43.71% | Token sintetis merusak semantik diskrit |
+| 1 | **LSTM Baseline** | Natural Baseline (Imbalance) | `Embedding(128) + LSTM(32)` | lr: 0.0002, bs: 16, drop: 0.2 | 79.12% | **71.97%** | +7.15% | 69.56% | **61.91%** | +7.64% | 27.15% | *Majority Collapse* pada kelas Netral (27,15%) |
+| 2 | **LSTM Class Weight** | Class Weight (Cost-Sensitive) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 83.46% | **71.79%** | +11.66% | 77.43% | **62.53%** | +14.90% | 31.13% | Penalti loss; Recall Netral naik (+3,98% ke 31,13%) |
+| 3 | **LSTM ROS** | Random Over-Sampling (ROS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 87.07% | **70.46%** | +16.61% | 85.10% | **63.16%** | +21.94% | 35.10% | Recall Netral tertinggi sehat di LSTM (F1 Gap +21,94%) |
+| 4 | **LSTM RUS** | Random Under-Sampling (RUS) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 16, drop: 0.2 | 60.52% | **54.45%** | +6.07% | 59.29% | **53.43%** | +5.86% | 51.66% | Akurasi drop parah (*information loss*) |
+| 5 | **LSTM SMOTE** | SMOTE (Sequence Feature) | `Embedding(128) + LSTM(64)` | lr: 0.0002, bs: 32, drop: 0.3 | 68.98% | **63.87%** | +5.11% | 59.74% | **53.54%** | +6.20% | 32.12% | Token sintetis merusak semantik diskrit |
 | 6 | **IndoBERTweet-LoRA** | Natural Baseline | `indolem/indobertweet-base` | r: 16, a: 32, lr: 2e-4, ep: 8 | 84.15% | **77.98%** | +6.17% | 80.20% | **73.90%** | +6.30% | 61.26% | Generalisasi semantik kontekstual sangat stabil |
 | 7 | **IndoBERTweet-LoRA CW** | Class Weight (Cost-Sensitive) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 85.20% | **76.30%** | +8.90% | 81.10% | **73.10%** | +8.00% | **69.21%** | Recall Netral tertinggi kedua riset (+7.95%) |
 | 8 | **IndoBERTweet-LoRA ROS** | Random Over-Sampling (ROS) | `indolem/indobertweet-base` | r: 8, a: 16, lr: 2e-4, ep: 5 | 89.45% | **77.57%** | +11.88% | 86.20% | **73.93%** | +12.27% | **64.57%** | Duplikasi teks memperkuat atensi kelas minoritas |
@@ -62,15 +62,15 @@ Pengujian ketahanan model ketika menghadapi variasi rasio ketimpangan data latih
 ## 🔬 2. Penjelasan Singkat Temuan Ilmiah (Bab IV Tesis)
 
 1. **Mengapa Akurasi LSTM Baseline Lebih Tinggi dari RUS dan SMOTE?**
-   * **The Accuracy Paradox**: Kelas mayoritas (Positif & Negatif) mencakup 82% korpus uji. Model baseline mudah mencatat akurasi 70,92% hanya dengan menebak mayoritas, tetapi gagal mendeteksi kelas Netral (Recall Netral hanya **28,81%** / *Majority Collapse*).
-   * **Information Loss pada RUS**: Pemangkasan >45% data mayoritas membuang ribuan variasi kata penting sehingga akurasi anjlok ke **53,06%**.
-   * **Discrete Token Corruption pada SMOTE**: Interpolasi numerik pada sekuens integer token menghasilkan kata artifisial acak tanpa makna leksikal, menurunkan akurasi ke **64,39%**.
-   * **Tujuan Penyeimbangan**: Penyeimbangan berhasil menaikkan sensitivitas minoritas Netral hingga **40,40% (Class Weight)** dan **48,68% (ROS)**.
+   * **The Accuracy Paradox**: Kelas mayoritas (Negatif & Positif) mencakup ~82,5% korpus uji. Model baseline mudah mencatat akurasi 71,97% dengan menebak mayoritas, tetapi menderita **Majority Collapse** (Recall Netral hanya **27,15%**).
+   * **Information Loss pada RUS**: Pemangkasan >45% data mayoritas membuang ribuan variasi kata penting sehingga akurasi anjlok ke **54,45%** (Macro F1 **53,43%**).
+   * **Discrete Token Corruption pada SMOTE**: Interpolasi numerik pada sekuens integer token menghasilkan kata artifisial acak tanpa makna leksikal, menurunkan akurasi ke **63,87%** (Macro F1 **53,54%**).
+   * **Tujuan Penyeimbangan**: Penyeimbangan berhasil menaikkan sensitivitas minoritas Netral hingga **31,13% (Class Weight)** dan **35,10% (ROS)** dengan kenaikan Macro F1 ke 62,53% dan 63,16%.
 2. **Superioritas IndoBERTweet-LoRA vs LSTM**:
-   * IndoBERTweet-LoRA melampaui LSTM terbaik dengan selisih akurasi **+9,14%** (70,92% $\rightarrow$ 80,06%) dan Macro F1 **+13,05%** (61,56% $\rightarrow$ 74,61%).
+   * **TAPT IndoBERT-LoRA** melampaui LSTM Baseline dengan selisih akurasi **+8,09%** (71,97% $\rightarrow$ 80,06%) dan Macro F1 **+12,70%** (61,91% $\rightarrow$ 74,61%).
    * Mekanisme *Bidirectional Self-Attention* mampu menangkap bahasa gaul, sarkasme, dan relasi kata jarak jauh tanpa *information loss*.
 3. **Efektivitas Task-Adaptive Pretraining (TAPT)**:
-   * 3 epoch Masked Language Modeling (MLM) pada 8.648 tweet banjir lokal berhasil mengadaptasi leksikon kebencanaan lokal Sumatra, mendorong akurasi melampaui ambang batas 80% (**80,06%**).
+   * 3 epoch Masked Language Modeling (MLM) pada **6.226** tweet partisi latih (*zero leakage*) mengadaptasi leksikon kebencanaan lokal Sumatra, mendorong akurasi melampaui ambang batas 80% (**80,06%**).
 
 ---
 
@@ -81,7 +81,7 @@ Pengujian ketahanan model ketika menghadapi variasi rasio ketimpangan data latih
 | **Lokasi File** | [`Data/data_preprocessed_with_emoticon.csv`](Data/data_preprocessed_with_emoticon.csv) | [`Data/processed/data_clean_final.csv`](Data/processed/data_clean_final.csv) |
 | **Jumlah Baris** | 8.650 baris | **8.648 baris** |
 | **Kualitas Teks** | Teks terpotong akibat UI Twitter | 402 kalimat dengan pemotongan telah dibersihkan dan dinormalkan dari artefak UI (`Data/interim/text_repaired.csv`) |
-| **Normalisasi** | Pembersihan dasar | Pembersihan regex lengkap + normalisasi leksikon 4.334 kata slang (`kamus/colloquial-indonesian-lexicon.csv`) |
+| **Normalisasi** | Pembersihan dasar | Pembersihan regex lengkap + normalisasi leksikon (`kamus/colloquial-indonesian-lexicon.csv`: 15.006 entri / 4.331 kata slang unik) |
 | **Status Pemakaian** | Rujukan eksperimen historis | **Digunakan oleh seluruh notebook model (`02` s.d. `13`)** |
 
 *Dokumentasi detail dataset dapat dibaca pada [`Data/README.md`](Data/README.md).*

@@ -29,7 +29,7 @@
 | **Evaluation Metric** | `f1_score(average='macro')` | `f1_score(average='macro')` | **Identical (True Macro F1)** |
 | **Text Preprocessing Stream** | **`text_bert`** (Emoji lexicon converted + Twitter syntax) | **`processed_text_v2`** (Formalized + LLM completion) | **HIGH IMPACT (Primary Driver)** |
 | **Base Model Dropout** | `0.3` (hidden & attention) | `0.1` (HuggingFace default) | **MODERATE IMPACT** |
-| **LoRA Parameters** | $r=16, lpha=32, d=0.3$ | $r=8, lpha=16, d=0.05$ | **LOW IMPACT** |
+| **LoRA Parameters** | $r=16, \alpha=32, d=0.3$ | $r=8, \alpha=16, d=0.05$ | **LOW IMPACT** |
 | **Learning Rate** | `0.0002` (`2e-4`) | `0.0002` (`2e-4`) | **Identical** |
 
 ---

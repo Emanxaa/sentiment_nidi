@@ -35,27 +35,27 @@ Tegaskan kepada dosen pembimbing/penguji bahwa repositori telah ditata secara be
 - **Solusi Data-Centric AI**: Dilakukan pembersihan artefak antarmuka dan normalisasi teks secara teliti untuk mengembalikan keutuhan konteks tanpa merusak entitas nama, lokasi, atau tanggal bencana.
 - **Pembersihan Berurutan**:
   - Regex menghapus URL dan mention, tanda tagar dinormalkan (`#banjir` $\rightarrow$ `banjir`).
-  - Normalisasi kata slang menggunakan kamus resmi 4.334 leksikon (`kamus/colloquial-indonesian-lexicon.csv`).
+  - Normalisasi kata slang menggunakan kamus resmi (`kamus/colloquial-indonesian-lexicon.csv`: 15.006 entri pemetaan / 4.331 kata slang unik).
   - Emoticon dikonversi ke kata sentimen kontekstual (😭 $\rightarrow$ sedih, 🙏 $\rightarrow$ doa).
   - Visualisasi **WordCloud 4 panel** mengonfirmasi dominasi leksikon kedaruratan pada tiap kelas sentimen.
 
 ### Langkah 2: Eksperimen LSTM & 5 Strategi Penyeimbangan Data (`02` s.d. `06`) — 3 Menit
 - Seluruh model diuji pada **Hold-out Test Set yang Sama Persis ($n = 1.730$ tweet, 20% Stratified Split, `seed=42`)**.
 - **Temuan Kritis**:
-  1. **Baseline (Imbalance)**: Akurasi global 70,92%, namun Recall kelas Netral (minoritas) sangat rendah (**28,81%**) akibat fenomena *The Accuracy Paradox* & *Majority Collapse*.
-  2. **Class Weight (Cost-Sensitive)**: Memberikan penalti bobot loss terbalik; berhasil mendongkrak Recall Netral ke **40,40%** dan Macro F1 ke **64,60%** tanpa manipulasi sampel.
-  3. **Random Oversampling (ROS)**: Menghasilkan Recall Netral terbaik di keluarga LSTM (**48,68%**) dan Macro F1 **64,89%** karena menjaga kekayaan kosakata korpus.
-  4. **Random Undersampling (RUS)**: Akurasi anjlok drastis ke **53,06%** karena pemangkasan >45% data mayoritas menyebabkan hilangnya wawasan bahasa (*information loss*).
-  5. **SMOTE**: Akurasi tertahan di **64,39%** karena interpolasi numerik membangkitkan token sintetis acak tanpa makna semantik pada ruang integer diskrit.
+  1. **Baseline (Imbalance)**: Akurasi global **71,97%**, namun Recall kelas Netral (minoritas) sangat rendah (**27,15%**) akibat fenomena *The Accuracy Paradox* & *Majority Collapse*.
+  2. **Class Weight (Cost-Sensitive)**: Memberikan penalti bobot loss terbalik; berhasil mendongkrak Recall Netral ke **31,13%** (+3,98%) dan Macro F1 ke **62,53%** tanpa manipulasi sampel.
+  3. **Random Oversampling (ROS)**: Menghasilkan Macro F1 tertinggi di keluarga LSTM (**63,16%**) dan Recall Netral sehat terbaik (**35,10%**) karena menjaga kekayaan kosakata korpus.
+  4. **Random Undersampling (RUS)**: Akurasi anjlok drastis ke **54,45%** (Macro F1 **53,43%**) karena pemangkasan >45% data mayoritas menyebabkan hilangnya wawasan bahasa (*information loss*).
+  5. **SMOTE**: Akurasi tertahan di **63,87%** (Macro F1 **53,54%**) karena interpolasi numerik membangkitkan token sintetis acak tanpa makna semantik pada ruang integer diskrit.
 
 ### Langkah 3: Superioritas IndoBERTweet-LoRA & TAPT (`07` s.d. `12`) — 3 Menit
 - **Arsitektur Simetris 6 Model IndoBERTweet-LoRA**:
   - Diuji pada 5 varian balancing yang sama persis (Baseline, CW, ROS, RUS, SMOTE) ditambah 1 varian puncak: **Task-Adaptive Pretraining (TAPT)**.
   - **IndoBERT Vanilla (`07`)**: Melonjak signifikan ke **Akurasi 77,98%** dan **Macro F1 73,90%** (Recall Netral 61,26%).
-  - **Ketahanan Luar Biasa IndoBERT RUS (`10`)**: Tetap kokoh di **Akurasi 75,78%** dan **Macro F1 72,67%** (berbanding terbalik dengan LSTM RUS yang hancur ke 53,06%), membuktikan *pretrained weights* kebal terhadap *information loss*.
+  - **Ketahanan Luar Biasa IndoBERT RUS (`10`)**: Tetap kokoh di **Akurasi 75,78%** dan **Macro F1 72,67%** (berbanding terbalik dengan LSTM RUS yang hancur ke 54,45%), membuktikan *pretrained weights* kebal terhadap *information loss*.
   - **Efektivitas IndoBERT CW (`08`)**: Melesatkan Recall Netral ke **69,21%** (tertinggi kedua dalam riset).
 - **TAPT IndoBERTweet-LoRA (`12`) — Sang Juara Mutlak**:
-  - Menerapkan *Task-Adaptive Pretraining (TAPT)* berupa Masked Language Modeling (MLM 3 epoch, $lr=5 \times 10^{-5}$) pada seluruh korpus tweet banjir sebelum fine-tuning klasifikasi hilir.
+  - Menerapkan *Task-Adaptive Pretraining (TAPT)* berupa Masked Language Modeling (MLM 3 epoch, $lr=5 \times 10^{-5}$) pada **6.226** tweet partisi latih (*zero leakage*) sebelum fine-tuning klasifikasi hilir.
   - Hasil: Menembus rekor tertinggi **Akurasi 80,06%** dan **Macro F1 74,61%** (model pertama dan satu-satunya yang menembus batas psikologis 80%).
   - *Mengapa efektif?* TAPT mengadaptasi bobot enkoder terhadap istilah hidrologis dan leksikon kebencanaan lokal Sumatra sebelum proses supervisi klasifikasi dimulai.
 
@@ -71,11 +71,11 @@ Tegaskan kepada dosen pembimbing/penguji bahwa repositori telah ditata secara be
 
 | No | Model / Notebook | Strategi Balancing | Train Acc (%) | Test Acc (%) | Gap Acc (%) | Test Macro F1 (%) | Recall Netral (Minoritas) | Keterangan & Karakteristik Kinerja |
 |:---:|:---|:---|:---:|:---:|:---:|:---:|:---:|:---|
-| 1 | **02. LSTM Baseline** | Natural (Imbalance) | 81.32% | **70.92%** | +10.40% | **61.56%** | 28.81% | *Majority Collapse* pada kelas Netral |
-| 2 | **03. LSTM Class Weight** | Cost-Sensitive Loss | 88.48% | **71.68%** | +16.81% | **64.60%** | 40.40% | Recall Netral naik tajam (+11.59%) |
-| 3 | **04. LSTM ROS** | Random Over-Sampling | 92.46% | **70.06%** | +22.40% | **64.89%** | 48.68% | Recall Netral tertinggi di LSTM |
-| 4 | **05. LSTM RUS** | Random Under-Sampling | 70.59% | **53.06%** | +17.53% | **52.72%** | 56.62% | Anjlok parah (*information loss*) |
-| 5 | **06. LSTM SMOTE** | Synthetic Sequence | 65.03% | **64.39%** | +0.63% | **57.37%** | 43.71% | Token diskrit sintetis merusak semantik |
+| 1 | **02. LSTM Baseline** | Natural (Imbalance) | 79.12% | **71.97%** | +7.15% | **61.91%** | 27.15% | *Majority Collapse* pada kelas Netral |
+| 2 | **03. LSTM Class Weight** | Cost-Sensitive Loss | 83.46% | **71.79%** | +11.66% | **62.53%** | 31.13% | Recall Netral naik (+3,98% ke 31,13%) |
+| 3 | **04. LSTM ROS** | Random Over-Sampling | 87.07% | **70.46%** | +16.61% | **63.16%** | 35.10% | Macro F1 & Recall Netral sehat terbaik di LSTM |
+| 4 | **05. LSTM RUS** | Random Under-Sampling | 60.52% | **54.45%** | +6.07% | **53.43%** | 51.66% | Anjlok parah (*information loss*) |
+| 5 | **06. LSTM SMOTE** | Synthetic Sequence | 68.98% | **63.87%** | +5.11% | **53.54%** | 32.12% | Token diskrit sintetis merusak semantik |
 | 6 | **07. IndoBERT-LoRA** | Vanilla Adapter ($r=16$) | 84.15% | **77.98%** | +6.17% | **73.90%** | 61.26% | Unggul mutlak atas seluruh varian LSTM |
 | 7 | **08. IndoBERT-LoRA CW**| Cost-Sensitive Loss | 85.20% | **76.30%** | +8.90% | **73.10%** | **69.21%** | Recall Netral tertinggi kedua riset |
 | 8 | **09. IndoBERT-LoRA ROS**| Random Over-Sampling | 89.45% | **77.57%** | +11.88% | **73.93%** | 64.57% | Duplikasi teks memperkuat atensi minoritas |
@@ -110,10 +110,10 @@ Pengujian ketahanan model ketika menghadapi variasi rasio ketimpangan data latih
 
 ## 🎯 4. Antisipasi 6 Pertanyaan Kritis & Jawaban Ilmiah (Defense Checklist)
 
-### Q1: *"Mengapa Akurasi LSTM Baseline (70,92%) lebih tinggi daripada teknik balancing seperti RUS (53,06%) dan SMOTE (64,39%)?"*
+### Q1: *"Mengapa Akurasi LSTM Baseline (71,97%) lebih tinggi daripada teknik balancing seperti RUS (54,45%) dan SMOTE (63,87%)?"*
 > **Jawaban Anda**:  
-> "Ini adalah fenomena klasik **The Accuracy Paradox** pada dataset berdistribusi tidak seimbang. Karena kelas mayoritas (Positif & Negatif) mencakup $\approx 82\%$ korpus data uji, model baseline yang bias dapat meraih akurasi global tinggi dengan menebak mayoritas. Namun model mengalami **Majority Collapse** dengan Recall Netral hanya **28,81%** (gagal mendeteksi informasi penting).  
-> Sebaliknya, RUS membuang >45% data mayoritas sehingga terjadi *information loss* parah, dan SMOTE merusak tata bahasa dengan membangkitkan token sintetis acak. Tujuan penyeimbangan kelas **bukan menaikkan akurasi global**, melainkan **menyelamatkan kelas minoritas**, terbukti pada Class Weight dan ROS yang sukses melipatgandakan Recall Netral ke 40,40% dan 48,68%."
+> "Ini adalah fenomena klasik **The Accuracy Paradox** pada dataset berdistribusi tidak seimbang. Karena kelas mayoritas (Negatif & Positif) mencakup $\approx 82,5\%$ korpus data uji, model baseline yang bias dapat meraih akurasi global 71,97% dengan menebak mayoritas. Namun model mengalami **Majority Collapse** dengan Recall Netral hanya **27,15%** (gagal mendeteksi informasi penting).  
+> Sebaliknya, RUS membuang >45% data mayoritas sehingga terjadi *information loss* parah (Acc 54,45%, F1 53,43%), dan SMOTE merusak tata bahasa dengan membangkitkan token sintetis acak (Acc 63,87%, F1 53,54%). Tujuan penyeimbangan kelas **bukan semata menaikkan akurasi global**, melainkan **menyelamatkan kelas minoritas**, terbukti pada Class Weight dan ROS yang menaikkan Recall Netral ke **31,13%** dan **35,10%** serta Macro F1 ke **62,53%** dan **63,16%**."
 
 ### Q2: *"Kenapa parameter di LSTM dan LoRA tidak di-tuning sebanyak algoritma Machine Learning tabular seperti XGBoost?"*
 > **Jawaban Anda**:  
@@ -130,7 +130,7 @@ Pengujian ketahanan model ketika menghadapi variasi rasio ketimpangan data latih
 > 1. **TAPT IndoBERT vs LSTM Baseline**: Menghasilkan statistik uji $\chi^2 = 51,3856$ dengan **$p\text{-value} = 7,59 \times 10^{-13}$** ($p < 0,001$). Hipotesis nol ($H_0$) ditolak mutlak.
 > 2. **IndoBERT Vanilla vs LSTM Baseline**: Menghasilkan $\chi^2 = 23,6808$ dengan **$p = 1,14 \times 10^{-6}$** ($p < 0,001$).
 > 3. **TAPT IndoBERT vs IndoBERT Vanilla**: Menghasilkan $\chi^2 = 8,1667$ dengan **$p = 0,0043$** ($p < 0,01$), membuktikan adaptasi domain leksikon bencana Sumatra secara nyata meningkatkan kemampuan klasifikasi model (dan TAPT signifikan mengalahkan seluruh 10 model pembanding lainnya).
-> Uji kesepakatan **Cohen's Kappa ($\kappa = 0,5644$)** untuk TAPT vs LSTM Baseline mengonfirmasi derajat kesepakatan moderat di antara label prediksi **3-kelas** kedua model (`cohen_kappa_score(y_pred_A, y_pred_B)`, bukan matriks biner $2\times2$ benar/salah). Catatan audit hitung manual: pada 5 varian LSTM, uji McNemar memakai arsip prediksi `pred_emp_lstm_*_s42.csv` (`36109af`) demi stabilitas hasil uji pra-perluasan."
+> Uji kesepakatan **Cohen's Kappa ($\kappa = 0,5644$)** untuk TAPT vs LSTM Baseline mengonfirmasi derajat kesepakatan moderat di antara label prediksi **3-kelas** kedua model (`cohen_kappa_score(y_pred_A, y_pred_B)`, bukan matriks biner $2\times2$ benar/salah). Seluruh 11 model menggunakan arsip prediksi resmi yang konsisten 100% dengan bobot tersimpan maupun Tabel 4.2."
 
 ### Q5: *"Bagaimana perbandingan Train vs Test pada simulasi rasio seimbang (1:1:1) hingga ekstrem (8:1:1)?"*
 > **Jawaban Anda**:  
